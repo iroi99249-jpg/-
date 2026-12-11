@@ -1382,13 +1382,13 @@ const shopItems=[
 {name:'元素エネルギー',desc:'元素爆発ゲージを満タンに',price:14,buy:()=>{burstEnergy=100}}];
 function openShop(){
 const render=()=>{
-$('shopShards').textContent='所持シャード ◆'+p.shards+'　薬草 🌿'+herbs+'　魚 🐟'+fish;
+$('shopShards').textContent='所持モラ '+p.shards+'　薬草 🌿'+herbs+'　魚 🐟'+fish;
 const box=$('shopItems');box.innerHTML='';
 for(const item of shopItems){
 const row=document.createElement('div');row.className='shopitem';
 row.innerHTML='<div><b>'+item.name+'</b><small>'+item.desc+'</small></div>';
 const b=document.createElement('button');b.className='buybtn';
-b.textContent='◆'+item.price+' で買う';b.disabled=p.shards<item.price;
+b.textContent=item.price+' モラで買う';b.disabled=p.shards<item.price;
 b.onclick=()=>{if(p.shards<item.price)return;p.shards-=item.price;item.buy();
 toast(item.name+' を購入した');sfx.pickup();render();renderHud()};
 row.appendChild(b);box.appendChild(row)}
@@ -1574,8 +1574,8 @@ const pos=scatterPos(12,WORLD_R-4);
 const m=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),
 new THREE.MeshStandardMaterial({color:0x5fe8c0,emissive:0x1d8c6b,emissiveIntensity:1.5,flatShading:true}));
 const y=groundH(pos.x,pos.z)+rand(1.6,3.2);
-m.position.set(pos.x,y,pos.z);scene.add(m);
-oculiMeshes.push({x:pos.x,z:pos.z,y,mesh:m,taken:false,phase:rand(0,6.28)});
+const taken=i<oculi;m.position.set(pos.x,y,pos.z);m.visible=!taken;scene.add(m);
+oculiMeshes.push({x:pos.x,z:pos.z,y,mesh:m,taken,phase:rand(0,6.28)});
 }
 function updateGenshinWorld(now){
 if(windmillBlades)windmillBlades.rotation.z+=.0035;
@@ -1612,7 +1612,7 @@ $('menuMeta').textContent='◆ シャード '+(p?p.shards:0)+'　✦ 紡がれ�
 '　🍃 風の瞳 '+oculi+'/12　🌿 薬草 '+herbs+'　🐟 魚 '+fish;
 const body=$('menuBody');body.innerHTML='';
 if(menuTab==='chars'){
-$('menuTitle').textContent='キャラ編成（最大4人）';
+$('menuTitle').textContent='キャラクター（最大4人）';
 const grid=document.createElement('div');grid.className='chargrid';
 for(const c of roster){
 const card=document.createElement('button');
@@ -1638,11 +1638,11 @@ grid.appendChild(card);
 if(c.owned){
 const lv=document.createElement('button');lv.className='buybtn';
 lv.style.marginTop='6px';
-const cost=12+c.lv*6;
-lv.textContent='LvUP ◆'+cost;
-lv.disabled=!p||p.shards<cost;
+const cost=100+c.lv*70;
+lv.textContent=c.lv>=90?'MAX Lv90':'LvUP '+cost+' モラ';
+lv.disabled=!p||p.shards<cost||c.lv>=90;
 lv.onclick=e=>{e.stopPropagation();
-if(p.shards<cost)return;p.shards-=cost;c.lv++;c.atkBonus+=1;
+if(p.shards<cost||c.lv>=90)return;p.shards-=cost;c.lv++;c.atkBonus+=1;
 toast(c.name+' Lv'+c.lv+'！攻撃力アップ');sfx.level();saveAccount();renderMenu();renderHud()};
 card.appendChild(lv);
 }
@@ -1651,7 +1651,7 @@ body.appendChild(grid);
 }else if(menuTab==='wish'){
 $('menuTitle').textContent='祈願';
 const info=document.createElement('p');
-info.textContent='✦ 紡がれた運命 '+fate+'　｜　★5排出率6%（'+(30-pity)+'回以内に確定）　★4排出率28%　被りは命ノ星座で強化';
+info.textContent='✦ 祈願アイテム '+fate+'　｜　★5出現率6%（最大80回で確定）　★4出現率28%　被りは命ノ星座で強化';
 body.appendChild(info);
 const row=document.createElement('div');row.className='wishrow';
 for(const n of[1,10]){
@@ -1661,13 +1661,14 @@ b.onclick=()=>doWish(n);row.appendChild(b)}
 body.appendChild(row);
 const res=document.createElement('div');res.id='wishResults';body.appendChild(res);
 }else if(menuTab==='map'){
-$('menuTitle').textContent='マップ';
+$('menuTitle').textContent='テイワットマップ';
 const cv=document.createElement('canvas');cv.id='bigMap';cv.width=640;cv.height=640;
 body.appendChild(cv);
 drawBigMap(cv);
 const row=document.createElement('div');row.className='wishrow';
-const spots=[['🏠 村',VILLAGE.x,VILLAGE.z+6],['🗿 七天神像',STATUE.x,STATUE.z+3],
-['🎣 池',POND.x-POND.r-2,POND.z],['🌀 秘境',DOMAIN.x,DOMAIN.z+4]];
+const spots=[['🏠 風車の村',VILLAGE.x,VILLAGE.z+6],['🗿 七天神像',STATUE.x,STATUE.z+3],
+['🎣 湖畔',POND.x-POND.r-2,POND.z],
+...waypoints.filter(w=>w.active).map((w,i)=>['✦ ワープポイント '+(i+1),w.x,w.z+2])];
 for(const[label,x,z]of spots){
 const b=document.createElement('button');b.className='menutab';b.textContent=label+'へ移動';
 b.onclick=()=>{playerPos.x=x;playerPos.z=z;playerY=0;vy=0;closeMenu();
@@ -1675,7 +1676,7 @@ toast(label+'へ移動した');sfx.dash()};
 row.appendChild(b)}
 body.appendChild(row);
 }else if(menuTab==='quest'){
-$('menuTitle').textContent='クエスト';
+$('menuTitle').textContent='冒険手帳・依頼';
 const q=document.createElement('p');
 q.textContent=quest?questText()+'　報酬 ◆'+quest.reward:'受注中のクエストはない。村長ハルに話しかけよう。';
 body.appendChild(q);
@@ -1683,10 +1684,10 @@ const d=document.createElement('p');
 d.textContent='討伐ノルマ：'+floorKills+'/'+quota+'（SECTOR '+(p?p.floor:1)+'）　秘境：'+(DOMAIN.active?DOMAIN.kills+'/'+DOMAIN.target:'未挑戦');
 body.appendChild(d);
 }else{
-$('menuTitle').textContent='持ち物';
+$('menuTitle').textContent='バッグ';
 const items=[
-['◆ シャード',p?p.shards:0,'ショップ・キャラ育成に使う'],
-['✦ 紡がれた運命',fate,'祈願に使う。クエスト・宝箱・秘境で入手'],
+['モラ',p?p.shards:0,'キャラクター育成やショップで使う'],
+['✦ 祈願アイテム',fate,'祈願に使う。クエスト・宝箱・秘境で入手'],
 ['🌿 薬草',herbs,'焚き火で3つ料理すると回復＋攻撃バフ'],
 ['🐟 魚',fish,'焚き火で焼いて食べられる'],
 ['🍃 風の瞳',oculi+'/12','3つ集めるごとにスタミナ上限アップ']];
@@ -1715,10 +1716,10 @@ for(let i=0;i<n;i++){
 pity++;
 const roll=Math.random();
 let rarity=3;
-if(pity>=30||roll<.06)rarity=5;
+if(pity>=80||roll<.06)rarity=5;
 else if(roll<.34)rarity=4;
 if(rarity===5)pity=0;
-if(rarity===3){results.push({rarity,name:'シャードの塊',face:'◆',desc:'◆+14'});if(p)p.shards+=14}
+if(rarity===3){results.push({rarity,name:'モラ袋',face:'◆',desc:'モラ +140'});if(p)p.shards+=140}
 else{
 const pool=roster.filter(c=>c.rarity===rarity);
 const c=pool[Math.floor(Math.random()*pool.length)];
@@ -1923,8 +1924,8 @@ scene.remove(pk.mesh);
 if(pk.kind==='heart'){p.hp=Math.min(p.maxHp,p.hp+pk.value);
 addFloat('+'+pk.value,playerPos.x,groundH(playerPos.x,playerPos.z)+2.4,playerPos.z,'#a2f5cf')}
 else{p.shards+=pk.value;
-addFloat('+◆'+pk.value,playerPos.x,groundH(playerPos.x,playerPos.z)+2.4,playerPos.z,'#ffd47b')}
-sfx.pickup();renderHud();return false}
+addFloat('+'+pk.value+' モラ',playerPos.x,groundH(playerPos.x,playerPos.z)+2.4,playerPos.z,'#ffd47b')}
+sfx.pickup();saveAccount();renderHud();return false}
 return true});
 effects=effects.filter(ef=>{
 const k=(now-ef.t0)/ef.life;
