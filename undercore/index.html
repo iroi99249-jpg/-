@@ -308,7 +308,7 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 <div id="bottomHud">
   <div id="charNameHud">アカネ Lv1</div>
   <div id="bottomHp"><div id="bottomHpFill"></div></div>
-  <div id="bottomHpText">30 / 30</div>
+  <div id="bottomHpText">100 / 100</div>
 </div>
 <div id="stamWheel"></div>
 <div id="banner"></div>
@@ -552,7 +552,7 @@ const MAT={
 cloak:new THREE.MeshStandardMaterial({color:0x2e6f8e,flatShading:true,roughness:.85}),
 cloakDark:new THREE.MeshStandardMaterial({color:0x1d4a63,flatShading:true,roughness:.9}),
 scarf:new THREE.MeshStandardMaterial({color:0xff8fa3,flatShading:true,roughness:.8}),
-skin:new THREE.MeshStandardMaterial({color:0x14202e,flatShading:true,roughness:.9}),
+skin:new THREE.MeshStandardMaterial({color:0xf2d2bd,flatShading:true,roughness:.9}),
 eye:new THREE.MeshBasicMaterial({color:0xaef7ff}),
 wood:new THREE.MeshStandardMaterial({color:0x7a5636,flatShading:true,roughness:1}),
 crystal:new THREE.MeshStandardMaterial({color:0x72e7ef,emissive:0x2b93a8,emissiveIntensity:1.4,flatShading:true}),
@@ -840,10 +840,16 @@ f.el.style.top=((-projV.y*.5+.5)*innerHeight)+'px';
 f.el.style.opacity=String(1-k);return true})}
 
 // ---------- enemies ----------
+const enemyTypes=[
+ {kind:'SLIME',name:'風スライム',desc:'風をまとった小さな魔物。元素を当てると反応を起こす。',hp:30,atk:5,shard:12,speed:1.3},
+ {kind:'CAVE CRAWLER',name:'岩穴の魔獣',desc:'地面を這い、近づくと素早く襲いかかる。',hp:44,atk:7,shard:16,speed:1.7},
+ {kind:'HOLLOW STALKER',name:'虚ろの追跡者',desc:'距離を詰めて連続攻撃を狙う魔物。',hp:52,atk:8,shard:18,speed:1.9},
+ {kind:'IRON WRAITH',name:'遺跡の守衛',desc:'古代遺跡を守る重装の魔物。',hp:72,atk:10,shard:24,speed:1.1},
+ {kind:'ABYSSAL MITE',name:'深淵の小魔',desc:'暗い場所を好む、素早い小型魔物。',hp:38,atk:7,shard:15,speed:2.0}
+];
 const WORLD_ENEMY_POINTS=[
  {x:18,z:4},{x:31,z:-7},{x:39,z:-29},{x:5,z:-39},
- {x:-28,z:-31},{x:-42,z:-5},{x:-35,z:31},{x:-5,z:39},
- {x:35,z:34},{x:18,z:-32},{x:-8,z:-26},{x:43,z:8}
+ {x:-28,z:-31},{x:-42,z:-5},{x:-35,z:31},{x:35,z:34}
 ];
 function spawnEnemy(manual=false,anchor=null){
  if(!p)return;
@@ -854,7 +860,7 @@ function spawnEnemy(manual=false,anchor=null){
  let z=anchor&&Number.isFinite(anchor.z)?anchor.z:clamp(playerPos.z+Math.sin(ang)*dist,-WORLD_R+2,WORLD_R-2);
  if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<14){x=VILLAGE.x+16;z=VILLAGE.z+10}
  const scale=1+(adventureRank-1)*.035;
- const e={kind:base.kind,name:(elite?'★ ':'')+base.kind,desc:base.desc,elite,
+ const e={kind:base.kind,name:(elite?'★ ':'')+(base.name||base.kind),desc:base.desc,elite,
   hp:Math.round(base.hp*scale*(elite?2.1:1)),atk:base.atk+Math.floor((adventureRank-1)/8)+(elite?2:0),
   shard:base.shard+(elite?5:0),speed:base.speed*rand(.92,1.08)*(elite?.92:1),x,z,
   anchorIndex:anchor&&Number.isInteger(anchor.id)?anchor.id:null,domain:!!(anchor&&anchor.domain),
@@ -1507,7 +1513,7 @@ function startDomain(){
  }
  sfx.thunder();renderHud();
 }
-// Fixed collectible locations prevent a found Anemoculus from reappearing after refresh.
+// Fixed collectible locations keep found wind orbs collected after refresh.
 const oculiMeshes=[];
 const OCULI_LOCATIONS=[
  {x:-43,z:-14},{x:-26,z:-45},{x:9,z:-43},{x:40,z:-30},
