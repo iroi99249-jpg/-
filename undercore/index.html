@@ -29,7 +29,7 @@ font-size:12px;font-weight:900;letter-spacing:.2em;color:#dffcff;white-space:now
 #enemyHud .brand{font-size:9px;letter-spacing:.14em;white-space:nowrap;overflow:hidden;color:var(--red)}
 #enemyName{font-weight:900;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #enemyDesc{font-size:11px;color:#c6e4f2;margin-top:2px;line-height:1.5}
-#logHud{left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,52vw);
+#logHud{left:50%;bottom:calc(66px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,52vw);
 text-align:center;font-size:11px;line-height:1.6;color:#dff3ff;text-shadow:0 1px 6px #000;pointer-events:none}
 #logHud .bad{color:#ffb3c0}#logHud .good{color:#a2f5cf}
 #banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);z-index:5;
@@ -43,7 +43,7 @@ width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.75);
 font-size:11px;font-weight:800;color:#fff7d6;white-space:nowrap}
 #party{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(158px + env(safe-area-inset-top));z-index:4;
 display:flex;flex-direction:column;gap:10px}
-.portrait{width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.85);cursor:pointer;
+.portrait{width:58px;height:58px;font-size:10px;line-height:1.15;padding-top:5px;white-space:nowrap;border-radius:50%;border:3px solid rgba(255,255,255,.85);cursor:pointer;
 color:#fff;font-weight:900;font-size:11px;text-shadow:0 1px 4px #000;box-shadow:0 8px 20px #0007;position:relative;padding:0}
 .portrait.active{border-color:var(--gold);transform:scale(1.12)}
 .portrait .php{position:absolute;left:6px;right:6px;bottom:5px;height:5px;border-radius:3px;background:#0008;overflow:hidden}
@@ -101,8 +101,13 @@ body.pre-start .hud,body.pre-start .controls,body.pre-start #comboHud,body.pre-s
 body:not(.portrait-ok) #rotateOverlay{display:flex}
 #floorHud{display:none}
 #objective{display:none}
-#menuIcons{left:calc(98px + env(safe-area-inset-left));gap:6px}
-.iconbtn{width:36px;height:36px;font-size:15px}
+#menuIcons{left:calc(92px + env(safe-area-inset-left));gap:4px}
+.iconbtn{width:32px;height:32px;font-size:14px}
+#enemyHud{width:34vw}
+#logHud{display:none}
+#statusHud{width:min(196px,50vw);padding:8px 10px}
+.chargrid{grid-template-columns:repeat(2,1fr)}
+.charcard{padding:10px}.charcard .face{font-size:26px}
 #interactBtn{bottom:calc(216px + env(safe-area-inset-bottom));max-width:72vw}
 #toast{top:24%}
 #minimap{width:76px;height:76px}
@@ -1503,7 +1508,7 @@ for(const li of lampLights)li.intensity=nightFactor*8;
 // ---------- Genshin world: windmill, statue, domain, oculi ----------
 let windmillBlades=null;
 {
-const x=VILLAGE.x-11,z=VILLAGE.z+8;
+const x=VILLAGE.x-9.5,z=VILLAGE.z-2;
 const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.3,10,8),
 new THREE.MeshStandardMaterial({color:0xf3e9d2,flatShading:true,roughness:.9}));
 tower.position.set(x,groundH(x,z)+5,z);tower.castShadow=true;scene.add(tower);
@@ -1512,9 +1517,9 @@ new THREE.MeshStandardMaterial({color:0xc74a3a,flatShading:true}));
 roof.position.set(x,groundH(x,z)+11.1,z);roof.castShadow=true;scene.add(roof);
 windmillBlades=new THREE.Group();
 for(let i=0;i<4;i++){
-const blade=new THREE.Mesh(new THREE.BoxGeometry(.55,4.6,.08),
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.7,5.6,.08),
 new THREE.MeshStandardMaterial({color:0xfff6e0,flatShading:true,side:THREE.DoubleSide}));
-blade.position.y=2.5;
+blade.position.y=3.0;
 const holder=new THREE.Group();holder.rotation.z=i*Math.PI/2;holder.add(blade);
 windmillBlades.add(holder)}
 windmillBlades.position.set(x,groundH(x,z)+9.4,z+2.05);
@@ -2290,7 +2295,7 @@ $('photoExit').onclick=()=>document.body.classList.remove('photo');
 $('timeBtn').onclick=()=>{dayTime=nightFactor>.5?.3:.78;
 toast(nightFactor>.5?'朝になった':'夜になった');sfx.pickup()};
 $('villageBtn').onclick=()=>{if(!p||overlaysOpen())return;
-playerPos.x=VILLAGE.x;playerPos.z=VILLAGE.z+6;playerY=0;vy=0;
+playerPos.x=VILLAGE.x;playerPos.z=VILLAGE.z+6;playerY=0;vy=0;facing=Math.PI;camYaw=0;
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1.4,playerPos.z,0x72e7ef,24,3.4);
 toast('村に戻った');sfx.dash()};
 $('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'音 OFF':'音 ON';if(!muted)initAudio()};
@@ -2343,7 +2348,7 @@ if(now<slowUntil)dt*=.22;
 for(const c of clouds){c.position.x+=dt*1.1;if(c.position.x>110)c.position.x=-110}
 updateDayNight(dt);
 const active=started||!$('startOverlay').classList.contains('hidden')===false;
-const playing=p&&p.hp>0&&!awaitingSkill&&!overlaysOpen()&&!dialogOpen&&$('shopOverlay').classList.contains('hidden')&&$('menuOverlay').classList.contains('hidden');
+const playing=p&&p.hp>0&&!awaitingSkill&&!overlaysOpen()&&!dialogOpen&&$('shopOverlay').classList.contains('hidden')&&$('menuOverlay').classList.contains('hidden')&&!document.body.classList.contains('photo');
 if(playing){
 stepMovement(dt,now);
 updateEnemies(dt,now);
