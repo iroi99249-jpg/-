@@ -797,14 +797,14 @@ wind:{name:'風',color:'#5fe8c0',hex:0x5fe8c0,icon:'🍃'},
 geo:{name:'岩',color:'#e8c05f',hex:0xe8c05f,icon:'🪨'},
 dendro:{name:'草',color:'#8ee06a',hex:0x8ee06a,icon:'🌿'}};
 const roster=[
-{id:'akane',name:'アカネ',element:'fire',rarity:4,face:'🔥',owned:true,lv:1,constellation:0,hp:30,atkBonus:1,palette:{cloak:0xc74a3a,cloakDark:0x8c2f24,scarf:0xffd47b,gem:0xff8a4d}},
-{id:'mizuki',name:'ミズキ',element:'water',rarity:4,face:'💧',owned:true,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x2e6fbf,cloakDark:0x1d4a86,scarf:0xaef7ff,gem:0x4db8ff}},
-{id:'raika',name:'ライカ',element:'electro',rarity:4,face:'⚡',owned:true,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x6d4aa8,cloakDark:0x472f73,scarf:0xffb7d5,gem:0xc77dff}},
-{id:'yukino',name:'ユキノ',element:'ice',rarity:5,face:'❄️',owned:false,lv:1,constellation:0,hp:30,atkBonus:2,palette:{cloak:0x9fd0e8,cloakDark:0x5e93b8,scarf:0xffffff,gem:0xa8ecff}},
-{id:'sora',name:'ソラ',element:'wind',rarity:4,face:'🍃',owned:false,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x3aa88a,cloakDark:0x256e59,scarf:0xd8fff2,gem:0x5fe8c0}},
-{id:'iwao',name:'イワオ',element:'geo',rarity:4,face:'🪨',owned:false,lv:1,constellation:0,hp:30,atkBonus:1,palette:{cloak:0xb8862e,cloakDark:0x7d5a1c,scarf:0xf3e9d2,gem:0xe8c05f}},
-{id:'hana',name:'ハナ',element:'dendro',rarity:4,face:'🌿',owned:false,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x5da24e,cloakDark:0x3d7034,scarf:0xffb7d5,gem:0x8ee06a}},
-{id:'hikari',name:'ヒカリ',element:'electro',rarity:5,face:'🌟',owned:false,lv:1,constellation:0,hp:30,atkBonus:2,palette:{cloak:0x8a5fd0,cloakDark:0x5e3d99,scarf:0xffe9a8,gem:0xc77dff}}];
+{id:'akane',name:'アカネ',element:'fire',rarity:4,face:'🔥',owned:true,lv:1,constellation:0,hp:30,atkBonus:1,palette:{cloak:0xc74a3a,cloakDark:0x8c2f24,scarf:0xffd47b,gem:0xff8a4d,hair:0xe86a70,eye:0xffc0a8}},
+{id:'mizuki',name:'ミズキ',element:'water',rarity:4,face:'💧',owned:true,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x2e6fbf,cloakDark:0x1d4a86,scarf:0xaef7ff,gem:0x4db8ff,hair:0x67b9e8,eye:0x9ff4ff}},
+{id:'raika',name:'ライカ',element:'electro',rarity:4,face:'⚡',owned:true,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x6d4aa8,cloakDark:0x472f73,scarf:0xffb7d5,gem:0xc77dff,hair:0x9b83e8,eye:0xf2b8ff}},
+{id:'yukino',name:'ユキノ',element:'ice',rarity:5,face:'❄️',owned:false,lv:1,constellation:0,hp:30,atkBonus:2,palette:{cloak:0x9fd0e8,cloakDark:0x5e93b8,scarf:0xffffff,gem:0xa8ecff,hair:0xe9f4ff,eye:0xb9f4ff}},
+{id:'sora',name:'ソラ',element:'wind',rarity:4,face:'🍃',owned:false,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x3aa88a,cloakDark:0x256e59,scarf:0xd8fff2,gem:0x5fe8c0,hair:0x70cbb0,eye:0xb5ffe7}},
+{id:'iwao',name:'イワオ',element:'geo',rarity:4,face:'🪨',owned:false,lv:1,constellation:0,hp:30,atkBonus:1,palette:{cloak:0xb8862e,cloakDark:0x7d5a1c,scarf:0xf3e9d2,gem:0xe8c05f,hair:0xc99a55,eye:0xffe0a0}},
+{id:'hana',name:'ハナ',element:'dendro',rarity:4,face:'🌿',owned:false,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x5da24e,cloakDark:0x3d7034,scarf:0xffb7d5,gem:0x8ee06a,hair:0x85bf69,eye:0xd7ff9e}},
+{id:'hikari',name:'ヒカリ',element:'electro',rarity:5,face:'🌟',owned:false,lv:1,constellation:0,hp:30,atkBonus:2,palette:{cloak:0x8a5fd0,cloakDark:0x5e3d99,scarf:0xffe9a8,gem:0xc77dff,hair:0xffd47b,eye:0xffedb0}}];
 let partyIds=['akane','mizuki','raika'];
 let chars=partyIds.map(id=>roster.find(c=>c.id===id));
 let activeChar=0,switchReadyAt=0;
@@ -828,10 +828,14 @@ import('./assets/player-model.js').then(({PLAYER_GLB_BASE64})=>{
  for(const c of roster){
   const built=c.built,model=SkeletonUtils.clone(gltf.scene);
   model.scale.setScalar(.92);
-  const tint={CloakTeal:c.palette.cloak,CloakDark:c.palette.cloakDark,ScarfPink:c.palette.scarf,GemCyan:c.palette.gem};
+  const tint={CloakTeal:c.palette.cloak,CloakDark:c.palette.cloakDark,ScarfPink:c.palette.scarf,GemCyan:c.palette.gem,HairRed:c.palette.hair,EyeGlow:c.palette.eye};
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;
    if(o.material?.name in tint){o.material=o.material.clone();o.material.color.setHex(tint[o.material.name]);
-    if(o.material.emissive&&o.material.name==='GemCyan')o.material.emissive.setHex(c.palette.gem)}}});
+    if(o.material.emissive&&o.material.name==='GemCyan')o.material.emissive.setHex(c.palette.gem);
+    if(o.material.emissive&&o.material.name==='EyeGlow')o.material.emissive.setHex(c.palette.eye);
+    if(o.material.name==='HairRed'){o.material.roughness=.62;o.material.metalness=.04}
+    if(o.material.name==='CloakTeal'||o.material.name==='CloakDark'){o.material.roughness=.78;o.material.metalness=.08}
+    if(o.material.name==='ScarfPink'){o.material.roughness=.68;o.material.metalness=.03}}}});
   built.body.add(model);built.prim.visible=false;
   built.mixer=new THREE.AnimationMixer(model);
   for(const clip of gltf.animations)built.actions[clip.name]=built.mixer.clipAction(clip);
@@ -1978,7 +1982,7 @@ function launchAttackMotion(now,type,hit){
  player.staffPivot.userData.attackMotion=motion;attackMotion=motion;
  const clipName=type===6?'Plunge':type===5?'Heavy':'Attack'+type;
  const clip=player.actions?.[clipName]?.getClip();
- playModelAction(player,clipName,{loop:false,fade:.05,timeScale:clip?clip.duration/(duration/1000):1});
+ playModelAction(player,clipName,{loop:false,fade:.085,timeScale:clip?clip.duration/(duration/1000):1});
 }
 function currentAttackPose(motion,progress){
  const pose=attackSample(attackKeys[motion.type],progress);
