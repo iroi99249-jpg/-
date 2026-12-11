@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#07121d">
-  <title>ORBITAL — Prototype 0.1</title>
+  <title>ORBITAL — Prototype 0.2</title>
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
@@ -12,27 +12,42 @@
 </head>
 <body>
   <main id="game">
-    <canvas id="scene"></canvas>
+    <canvas id="scene" aria-label="ORBITAL 3D field"></canvas>
     <div id="hud">
-      <header><div class="brand">ORBITAL <small>PROTOTYPE 0.1</small></div><div class="status">FIELD TEST <i></i></div></header>
-      <section class="vitals"><div>PLAYER <strong id="hpText">100 / 100</strong></div><div class="bar"><span id="hpFill"></span></div></section>
+      <header>
+        <div class="brand">ORBITAL <small>FIELD TEST / BUILD 0.2</small></div>
+        <div class="status">COMBAT SIMULATION <i></i></div>
+      </header>
+      <section class="vitals">
+        <div>PLAYER <strong id="hpText">100 / 100</strong></div>
+        <div class="bar"><span id="hpFill"></span></div>
+      </section>
+      <section id="targetPanel">
+        <div class="target-heading"><span>HOSTILE SIGNAL</span><strong id="enemyHpText">100 / 100</strong></div>
+        <div class="target-bar"><span id="enemyHpFill"></span></div>
+      </section>
       <div id="crosshair"></div>
-      <div id="message">敵を見つけて攻撃してください</div>
-      <div id="desktopHelp">WASD：移動　マウス：視点　Space：ジャンプ　左クリック：攻撃</div>
+      <div id="hitMarker">✕</div>
+      <div id="message">敵を照準に捉えて攻撃してください</div>
+      <div id="weaponInfo"><b>OR-01</b><span>ENERGY SIDEARM</span><i>∞</i></div>
+      <div id="desktopHelp">WASD：移動　マウス：視点　Space：ジャンプ　左クリック：射撃</div>
     </div>
+    <div id="damageFlash"></div>
     <div id="mobileControls">
       <div id="stickArea"><div id="stickBase"><div id="stickKnob"></div></div></div>
       <button id="jumpButton" class="action">JUMP</button>
-      <button id="attackButton" class="action attack">ATTACK</button>
+      <button id="attackButton" class="action attack">FIRE</button>
     </div>
     <div id="rotateNotice">端末を横向きにしてください</div>
-    <div id="startScreen"><div class="start-panel">
-      <div class="eyebrow">ORBITAL / FIELD TEST 001</div>
-      <h1>FIRST<br>CONTACT</h1>
-      <p>未知のフィールドで、戦闘システムをテストする。</p>
-      <button id="startButton">START FIELD TEST</button>
-      <small>PC：WASD / マウス　スマートフォン：左スティック / 右側スワイプ</small>
-    </div></div>
+    <div id="startScreen">
+      <div class="start-panel">
+        <div class="eyebrow">ORBITAL / FIELD TEST 002</div>
+        <h1>COMBAT<br>PROTOCOL</h1>
+        <p>武器・照準・敵性体の追跡行動を検証する。</p>
+        <button id="startButton">START FIELD TEST</button>
+        <small>PC：WASD / マウス / 左クリック　スマートフォン：左スティック / 右側スワイプ / FIRE</small>
+      </div>
+    </div>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>

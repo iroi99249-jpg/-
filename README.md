@@ -1,31 +1,46 @@
-# ORBITAL — Prototype 0.1
+# ORBITAL — Prototype 0.2
 
-ORBITAL PHASE 1の一人称3Dアクション試作です。
+ORBITAL PHASE 1.1 combat prototype. A lightweight first-person 3D combat test for landscape mobile browsers and desktop.
 
-## 仕様
-- iPhone / Android / PC向け横画面設計
-- Three.jsによる3Dフィールド
-- 一人称カメラ
-- PC：WASD / マウス / Space / 左クリック
-- スマートフォン：左仮想スティック / 右側スワイプ / JUMP / ATTACK
-- 仮ターゲットへの近接攻撃判定
-- HP表示、接触ダメージ、リスポーン
+## Included
+- Three.js 3D field and first-person camera
+- Procedural first-person arms, gloves, and OR-01 energy sidearm
+- Weapon recoil, muzzle flash, light pulse, and laser tracer
+- Center-screen hitscan firing with target hit detection
+- Hit particles, hit marker, and synthesized sound effects (Web Audio)
+- Humanoid hostile unit with simple chase, melee attack, and health
+- Player health, damage flash, respawn, and temporary spawn protection
+- Desktop and touch controls
 
-## 起動
-Three.jsをCDNから読み込むため、初回起動時はインターネット接続が必要です。
+## Controls
+### Desktop
+- WASD: move
+- Mouse: look
+- Space: jump
+- Left click: fire (first click locks the pointer; click again to fire)
 
-Pythonがある環境で、このフォルダを開いて実行：
+### iPhone / Android
+- Landscape orientation
+- Left virtual stick: move
+- Swipe on the right side: look
+- JUMP: jump
+- FIRE: shoot
+
+## Run locally
+Requires internet access to load Three.js from jsDelivr.
 
     python -m http.server 8000
 
-PCで http://localhost:8000 を開きます。同じWi-Fi内のスマートフォンからは、PCのローカルIPアドレスとポート8000を指定してください。
+Open http://localhost:8000 on the PC. For a phone on the same Wi-Fi, open the PC's LAN IP address on port 8000. HTTPS is recommended for public mobile testing.
 
-## 現在の範囲
-これはPHASE 1の操作・描画確認用プロトタイプです。オンライン通信、アカウント、永続データ、完成版の敵AI、正式な物理演算は未実装です。スマートフォンでの公開テストにはHTTPS環境を推奨します。
+## Current limitations
+- No online multiplayer or server authority yet
+- Enemy navigation is direct pursuit; no obstacle avoidance
+- Weapon and character view model are procedural placeholder geometry
+- No account, persistence, inventory, or progression
+- Visual and performance tuning still needs real iPhone and Android device testing
 
-## 次の工程
-1. 人型プレイヤーモデルと武器
-2. 攻撃モーション・ヒット反応
-3. 敵AIと戦闘調整
-4. フィールド拡張
-5. WebSocketによる2〜4人同期
+## Next
+1. Replace placeholder view-model geometry with a Blender character/weapon asset
+2. Add enemy attack telegraph, stagger, and ranged variants
+3. Add network authority and 2–4 player synchronization
