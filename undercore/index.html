@@ -704,7 +704,7 @@ return{group:g,bar,fg};
 // ---------- game state ----------
 let p=null,enemies=[],projectiles=[],pickups=[],effects=[],floats=[];
 let adventureRank=1,adventureXp=0,adventureXpNeed=100,savedMora=0;
-const openedChestIds=new Set(),unlockedWaypointIds=new Set();
+const openedChestIds=new Set(),unlockedWaypointIds=new Set(),foundOculiIds=new Set();
 const worldRespawns=new Map();
 let awaitingSkill=false,attacking=false,nextAttackAt=0,iframesUntil=0,swing=0;
 let dashUntil=0,dashReadyAt=0,dashDir={x:0,z:1};
@@ -742,6 +742,9 @@ try{
   adventureRank=save.adventureRank||1;adventureXp=save.adventureXp||0;
   (save.openedChests||[]).forEach(id=>openedChestIds.add(id));
   (save.unlockedWaypoints||[]).forEach(id=>unlockedWaypointIds.add(id));
+  if(Array.isArray(save.foundOculi))save.foundOculi.forEach(id=>foundOculiIds.add(id));
+  else for(let i=0;i<Math.min(oculi,12);i++)foundOculiIds.add(i);
+  oculi=foundOculiIds.size;
   staminaMax=100+Math.floor(oculi/3)*10;
   for(const c of roster){const data=save.roster&&save.roster[c.id];if(data){c.owned=!!data.owned;c.lv=data.lv||1;c.constellation=data.constellation||0}}
   if(Array.isArray(save.partyIds)&&save.partyIds.length)partyIds=save.partyIds.filter(id=>{const c=roster.find(r=>r.id===id);return c&&c.owned}).slice(0,4);
@@ -754,7 +757,7 @@ function saveAccount(){
  try{
   localStorage.setItem('undercore-account',JSON.stringify({
    fate,pity,oculi,partyIds,mora:p?p.shards:savedMora,adventureRank,adventureXp,
-   openedChests:[...openedChestIds],unlockedWaypoints:[...unlockedWaypointIds],
+   openedChests:[...openedChestIds],unlockedWaypoints:[...unlockedWaypointIds],foundOculi:[...foundOculiIds],
    roster:Object.fromEntries(roster.map(c=>[c.id,{owned:c.owned,lv:c.lv,constellation:c.constellation}]))
   }));
  }catch(_){}
@@ -859,7 +862,7 @@ function spawnEnemy(manual=false,anchor=null){
  const e={kind:base.kind,name:(elite?'★ ':'')+base.kind,desc:base.desc,elite,
   hp:Math.round(base.hp*scale*(elite?2.1:1)),atk:base.atk+Math.floor((adventureRank-1)/8)+(elite?2:0),
   shard:base.shard+(elite?5:0),speed:base.speed*rand(.92,1.08)*(elite?.92:1),x,z,
-  anchorIndex:anchor&&Number.isInteger(anchor.id)?anchor.id:null,
+  anchorIndex:anchor&&Number.isInteger(anchor.id)?anchor.id:null,domain:!!(anchor&&anchor.domain),
   phase:rand(0,6.28),flashAt:0,hitAt:0,state:'chase',stateUntil:0,nextLungeAt:0,orbHitAt:0,spawnAt:performance.now(),
   element:base.kind==='SLIME'?['fire','water','electro','ice'][Math.floor(Math.random()*4)]:['fire','water','electro','ice',null,null][Math.floor(Math.random()*6)],
   status:null,statusUntil:0,stunUntil:0};
@@ -892,7 +895,7 @@ function killEnemy(e){
   chars.forEach((c,i)=>{if(i!==activeChar&&c.hp>0)c.hp=Math.min(p.maxHp,c.hp+8)});
   showBanner('冒険ランク '+adventureRank);toast('冒険ランクが上昇！最大HPが少し増加しました。');sfx.level();
  }
- if(DOMAIN.active){
+ if(DOMAIN.active&&e.domain){
   DOMAIN.kills++;
   if(DOMAIN.kills>=DOMAIN.target){
    DOMAIN.active=false;p.shards+=240;fate+=2;showBanner('秘境を踏破！ モラ +240');sfx.level();
@@ -1500,22 +1503,30 @@ g.rotation.y=-.7;scene.add(g);
 colliders.push({x:DOMAIN.x-1.8,z:DOMAIN.z,r:.8},{x:DOMAIN.x+1.8,z:DOMAIN.z,r:.8});
 }
 function startDomain(){
-if(DOMAIN.active){toast('秘境挑戦中！残り '+(DOMAIN.target-DOMAIN.kills)+' 体');return}
-DOMAIN.active=true;DOMAIN.kills=0;
-showBanner('秘境・深層の試練');
-toast('秘境開始！敵を'+DOMAIN.target+'体倒そう');
-for(let i=0;i<3;i++)spawnEnemy(true);
-sfx.thunder();renderHud();
+ if(DOMAIN.active){toast('秘境挑戦中！残り '+(DOMAIN.target-DOMAIN.kills)+' 体');return}
+ DOMAIN.active=true;DOMAIN.kills=0;
+ showBanner('秘境・深層の試練');toast('秘境開始！敵を'+DOMAIN.target+'体倒そう');
+ for(let i=0;i<DOMAIN.target;i++){
+  const a=i/DOMAIN.target*Math.PI*2;
+  spawnEnemy(true,{x:DOMAIN.x+Math.cos(a)*7,z:DOMAIN.z+Math.sin(a)*7,elite:i===DOMAIN.target-1,domain:true});
+ }
+ sfx.thunder();renderHud();
 }
-// oculi (collectibles -> stamina)
+// Fixed collectible locations prevent a found Anemoculus from reappearing after refresh.
 const oculiMeshes=[];
-for(let i=0;i<12;i++){
-const pos=scatterPos(12,WORLD_R-4);
-const m=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),
-new THREE.MeshStandardMaterial({color:0x5fe8c0,emissive:0x1d8c6b,emissiveIntensity:1.5,flatShading:true}));
-const y=groundH(pos.x,pos.z)+rand(1.6,3.2);
-const taken=i<oculi;m.position.set(pos.x,y,pos.z);m.visible=!taken;scene.add(m);
-oculiMeshes.push({x:pos.x,z:pos.z,y,mesh:m,taken,phase:rand(0,6.28)});
+const OCULI_LOCATIONS=[
+ {x:-43,z:-14},{x:-26,z:-45},{x:9,z:-43},{x:40,z:-30},
+ {x:46,z:10},{x:28,z:37},{x:-5,z:45},{x:-39,z:31},
+ {x:10,z:12},{x:-15,z:4},{x:30,z:0},{x:-5,z:-28}
+];
+for(let i=0;i<OCULI_LOCATIONS.length;i++){
+ const pos=OCULI_LOCATIONS[i];
+ const m=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),
+  new THREE.MeshStandardMaterial({color:0x5fe8c0,emissive:0x1d8c6b,emissiveIntensity:1.5,flatShading:true}));
+ const y=groundH(pos.x,pos.z)+rand(1.6,3.2);
+ const taken=foundOculiIds.has(i);
+ m.position.set(pos.x,y,pos.z);m.visible=!taken;scene.add(m);
+ oculiMeshes.push({id:i,x:pos.x,z:pos.z,y,mesh:m,taken,phase:rand(0,6.28)});
 }
 function updateGenshinWorld(now){
 if(windmillBlades)windmillBlades.rotation.z+=.0035;
@@ -1525,7 +1536,7 @@ if(o.taken)continue;
 o.mesh.rotation.y+=.03;
 o.mesh.position.y=o.y+Math.sin(now/600+o.phase)*.22;
 if(Math.hypot(playerPos.x-o.x,playerPos.z-o.z)<2.1&&Math.abs((groundH(playerPos.x,playerPos.z)+playerY+1.4)-o.mesh.position.y)<2.6){
-o.taken=true;o.mesh.visible=false;oculi++;
+o.taken=true;o.mesh.visible=false;foundOculiIds.add(o.id);oculi=foundOculiIds.size;
 staminaMax=100+Math.floor(oculi/3)*10;stamina=staminaMax;
 toast('🍃 風の瞳を入手！（'+oculi+'/12）スタミナ上限 '+staminaMax);
 burst(o.x,o.mesh.position.y,o.z,0x5fe8c0,22,3.4);sfx.level();saveAccount();renderHud();
