@@ -750,10 +750,12 @@ return{group:g,bar,fg};
 
 // ---------- game state ----------
 let p=null,enemies=[],projectiles=[],pickups=[],effects=[],floats=[];
-let level=1,xp=0,xpNeed=3,floorKills=0,quota=6,spawnTimer=0,waveSpawned=false;
+let adventureRank=1,adventureXp=0,adventureXpNeed=100,savedMora=0;
+const openedChestIds=new Set(),unlockedWaypointIds=new Set();
+const worldRespawns=new Map();
 let awaitingSkill=false,attacking=false,nextAttackAt=0,iframesUntil=0,swing=0;
-let combo=0,comboUntil=0,dashUntil=0,dashReadyAt=0,dashDir={x:0,z:1};
-let novaTimer=4,thunderTimer=3,shake=0,started=false;
+let dashUntil=0,dashReadyAt=0,dashDir={x:0,z:1};
+let shake=0,started=false;
 const playerPos={x:0,z:6};let facing=Math.PI; // facing -z (into field)
 // party: 3 characters with elements (Genshin-style switching)
 const ELEMENTS={
@@ -1092,7 +1094,11 @@ renderHud();
 
 // ---------- chests & waypoints ----------
 const chests=[],waypoints=[];
-function chestPos(){const p=scatterPos(14,WORLD_R-4);return p}
+const CHEST_LOCATIONS=[
+ {x:-40,z:-28},{x:-39,z:3},{x:-28,z:-34},{x:4,z:34},
+ {x:36,z:4},{x:42,z:-38},{x:29,z:34},{x:-5,z:-43}
+];
+function chestPos(i=0){return CHEST_LOCATIONS[i]||scatterPos(14,WORLD_R-4)}
 function buildChest(){
 const g=new THREE.Group();
 const base=new THREE.Mesh(new THREE.BoxGeometry(1.15,.62,.8),
@@ -1106,11 +1112,11 @@ trim.position.set(0,.55,.42);g.add(trim);
 const glow=new THREE.PointLight(0xffd47b,4,6,1.8);glow.position.y=1.1;g.add(glow);
 shadowed(g);return g;
 }
-for(let i=0;i<6;i++){
-const pos=chestPos(),mesh=buildChest();
-mesh.position.set(pos.x,groundH(pos.x,pos.z),pos.z);
-mesh.rotation.y=rand(0,6.28);scene.add(mesh);
-chests.push({x:pos.x,z:pos.z,mesh,opened:false});
+for(let i=0;i<CHEST_LOCATIONS.length;i++){
+ const pos=chestPos(i),mesh=buildChest(),opened=openedChestIds.has(i);
+ mesh.position.set(pos.x,groundH(pos.x,pos.z),pos.z);
+ mesh.rotation.y=rand(0,6.28);mesh.visible=!opened;scene.add(mesh);
+ chests.push({id:i,x:pos.x,z:pos.z,mesh,opened});
 }
 for(let i=0;i<3;i++){
 const ang=i/3*Math.PI*2+.7,x=Math.cos(ang)*34,z=Math.sin(ang)*34;
@@ -1124,42 +1130,37 @@ orb.position.y=3.3;g.add(orb);
 const light=new THREE.PointLight(0x72e7ef,0,10,1.8);light.position.y=3.3;g.add(light);
 shadowed(g);
 g.position.set(x,groundH(x,z),z);scene.add(g);
-waypoints.push({x,z,mesh:g,orb,light,active:false});
+const active=unlockedWaypointIds.has(i);
+ if(active){orb.material.color.set(0x72e7ef);orb.material.emissive.set(0x2b93a8);orb.material.emissiveIntensity=1.6;light.intensity=9}
+ waypoints.push({id:i,x,z,mesh:g,orb,light,active});
 }
 function updateWorldPoints(now){
-for(const c of chests){
-if(c.opened)continue;
-c.mesh.rotation.y+=.004;
-if(Math.hypot(playerPos.x-c.x,playerPos.z-c.z)<2.3){
-c.opened=true;c.mesh.visible=false;
-const gain=Math.round(rand(12,22));
-p.shards+=gain;fate+=1;saveAccount();p.hp=Math.min(p.maxHp,p.hp+5);
-showBanner('宝箱発見！ ◆+'+gain);
-log('宝箱を開けた。シャード +'+gain+'、HP +5','good');
-burst(c.x,groundH(c.x,c.z)+1.2,c.z,0xffd47b,34,4.2);sfx.level();questProgress('chest');
-const pos=chestPos();
-setTimeout(()=>{c.x=pos.x;c.z=pos.z;c.opened=false;c.mesh.visible=true;
-c.mesh.position.set(pos.x,groundH(pos.x,pos.z),pos.z)},4000);
-renderHud();
+ for(const c of chests){
+  if(c.opened)continue;
+  c.mesh.rotation.y+=.004;
+  if(Math.hypot(playerPos.x-c.x,playerPos.z-c.z)<2.3){
+   c.opened=true;c.mesh.visible=false;
+   const gain=Math.round(rand(100,180));p.shards+=gain;
+   if(Math.random()<.25)fate++;
+   openedChestIds.add(c.id);saveAccount();p.hp=Math.min(p.maxHp,p.hp+12);
+   showBanner('宝箱を発見！ モラ +'+gain);
+   log('宝箱を開けた。モラ +'+gain+'、HP +12','good');
+   burst(c.x,groundH(c.x,c.z)+1.2,c.z,0xffd47b,34,4.2);sfx.level();questProgress('chest');renderHud();
+  }
+ }
+ for(const w of waypoints){
+  w.orb.rotation.y+=.02;w.orb.position.y=3.3+Math.sin(now/700)*.16;
+  if(!w.active&&Math.hypot(playerPos.x-w.x,playerPos.z-w.z)<3){
+   w.active=true;unlockedWaypointIds.add(w.id);saveAccount();
+   w.orb.material=new THREE.MeshStandardMaterial({color:0x72e7ef,emissive:0x2b93a8,emissiveIntensity:1.6,flatShading:true});
+   w.light.intensity=9;
+   for(const c of chars)c.hp=Math.max(c.hp,p.maxHp*.6);
+   p.hp=p.maxHp;showBanner('ワープポイント解放');
+   log('ワープポイントを解放した。パーティ全員回復。','good');sfx.level();
+   burst(w.x,groundH(w.x,w.z)+3,w.z,0x72e7ef,36,4);renderHud();
+  }
+ }
 }
-}
-for(const w of waypoints){
-w.orb.rotation.y+=.02;
-w.orb.position.y=3.3+Math.sin(now/700)*.16;
-if(!w.active&&Math.hypot(playerPos.x-w.x,playerPos.z-w.z)<3){
-w.active=true;
-w.orb.material=new THREE.MeshStandardMaterial({color:0x72e7ef,emissive:0x2b93a8,emissiveIntensity:1.6,flatShading:true});
-w.light.intensity=9;
-for(const c of chars)c.hp=Math.max(c.hp,p.maxHp*.6);
-p.hp=p.maxHp;
-showBanner('ワープポイント解放');
-log('ワープポイントを解放した。パーティ全員回復。','good');sfx.level();
-burst(w.x,groundH(w.x,w.z)+3,w.z,0x72e7ef,36,4);
-renderHud();
-}
-}
-}
-
 // ---------- minimap ----------
 let minimapAt=0;
 function drawMinimap(now){
