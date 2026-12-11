@@ -482,7 +482,7 @@ function updateEnemy(dt, now) {
     player.position.z - enemy.position.z
   );
   const distance = toPlayer.length();
-  enemy.lookAt(player.position.x, 0, player.position.z);
+  enemy.rotation.y = Math.atan2(-(player.position.x - enemy.position.x), -(player.position.z - enemy.position.z));
   if (distance > 1.72) {
     toPlayer.normalize();
     enemy.position.addScaledVector(toPlayer, 1.65 * dt);
