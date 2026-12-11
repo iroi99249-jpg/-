@@ -779,34 +779,40 @@ let activeChar=0,switchReadyAt=0;
 for(const c of roster){c.built=buildPlayer(c.palette);c.built.group.visible=false;scene.add(c.built.group)}
 let players=chars.map(c=>c.built);
 let player=players[0];player.group.visible=true;
-let fate=10,pity=0,oculi=0,staminaMax=100,shield=0;
-// account persistence
-try{const save=JSON.parse(localStorage.getItem('undercore-account')||'null');
-if(save){fate=save.fate??10;pity=save.pity||0;oculi=save.oculi||0;
-staminaMax=100+Math.floor(oculi/3)*10;
-for(const c of roster){const s=save.roster&&save.roster[c.id];
-if(s){c.owned=!!s.owned;c.lv=s.lv||1;c.constellation=s.constellation||0}}
-if(Array.isArray(save.partyIds)&&save.partyIds.length)
-partyIds=save.partyIds.filter(id=>{const c=roster.find(r=>r.id===id);return c&&c.owned}).slice(0,4);
-if(!partyIds.length)partyIds=['akane'];
-chars=partyIds.map(id=>roster.find(c=>c.id===id));
-players=chars.map(c=>c.built);
-roster.forEach(c=>c.built.group.visible=false);
-player=players[0];player.group.visible=true;
-}}catch(_){}
-function saveAccount(){try{localStorage.setItem('undercore-account',JSON.stringify({
-fate,pity,oculi,partyIds,
-roster:Object.fromEntries(roster.map(c=>[c.id,{owned:c.owned,lv:c.lv,constellation:c.constellation}]))}))}catch(_){}}
+let fate=8,pity=0,oculi=0,staminaMax=100,shield=0;
+try{
+ const save=JSON.parse(localStorage.getItem('undercore-account')||'null');
+ if(save){
+  fate=save.fate??8;pity=save.pity||0;oculi=save.oculi||0;savedMora=save.mora||0;
+  adventureRank=save.adventureRank||1;adventureXp=save.adventureXp||0;
+  (save.openedChests||[]).forEach(id=>openedChestIds.add(id));
+  (save.unlockedWaypoints||[]).forEach(id=>unlockedWaypointIds.add(id));
+  staminaMax=100+Math.floor(oculi/3)*10;
+  for(const c of roster){const data=save.roster&&save.roster[c.id];if(data){c.owned=!!data.owned;c.lv=data.lv||1;c.constellation=data.constellation||0}}
+  if(Array.isArray(save.partyIds)&&save.partyIds.length)partyIds=save.partyIds.filter(id=>{const c=roster.find(r=>r.id===id);return c&&c.owned}).slice(0,4);
+  if(!partyIds.length)partyIds=['akane'];
+  chars=partyIds.map(id=>roster.find(c=>c.id===id));players=chars.map(c=>c.built);
+  roster.forEach(c=>c.built.group.visible=false);player=players[0];player.group.visible=true;
+ }
+}catch(_){}
+function saveAccount(){
+ try{
+  localStorage.setItem('undercore-account',JSON.stringify({
+   fate,pity,oculi,partyIds,mora:p?p.shards:savedMora,adventureRank,adventureXp,
+   openedChests:[...openedChestIds],unlockedWaypoints:[...unlockedWaypointIds],
+   roster:Object.fromEntries(roster.map(c=>[c.id,{owned:c.owned,lv:c.lv,constellation:c.constellation}]))
+  }));
+ }catch(_){}
+}
 function curChar(){return chars[activeChar]}
 let stamina=100,stamRegenAt=0,burstEnergy=0,skillReadyAt=0,timeScale=1,slowUntil=0;
 let playerY=0,vy=0,jumpHeld=false,gliding=false;
 let camYaw=0,camPitch=.42,lastDragAt=0;
 const joy={x:0,y:0,id:null};const keys=new Set();
 
-function newPlayer(){return{hp:30,maxHp:30,atk:5,shards:0,kills:0,floor:1,
-armor:0,onKillHeal:0,shardBonus:0,healPenalty:0,echo:false,eliteBonus:0,
-restBonus:0,onKillShards:0,thorns:0,usedRest:false,skills:[],
-wave:false,nova:false,thunder:false,orbs:0,speedMul:1,dashCdMul:1}}
+function newPlayer(){
+ return {hp:100,maxHp:100,atk:10,shards:savedMora,kills:0,armor:0};
+}
 let logLines=[];
 function log(msg,cls=''){logLines.unshift({msg,cls});logLines=logLines.slice(0,3);
 $('logHud').innerHTML=logLines.map(l=>'<div class="'+l.cls+'">'+l.msg+'</div>').join('')}
@@ -814,30 +820,28 @@ let bannerTimer=null;
 function showBanner(text){const b=$('banner');b.textContent=text;b.classList.add('show');
 clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),1500)}
 function renderHud(){
-if(!p)return;
-$('lv').textContent=level;$('hp').textContent=Math.max(0,Math.ceil(p.hp))+'/'+p.maxHp;
-$('atk').textContent=p.atk;$('shards').textContent=p.shards;
-$('quota').textContent=floorKills+'/'+quota;
-$('hpFill').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
-$('xpFill').style.width=clamp(xp/xpNeed*100,0,100)+'%';
-$('floorHud').textContent='SECTOR '+String(p.floor).padStart(2,'0')+' / 討伐 '+floorKills+'/'+quota;
-$('build').textContent=(curChar().name+'（'+ELEMENTS[curChar().element].name+'） ')+(p.skills.length?p.skills.map(s=>s.name).join('・'):'追加スキル未取得');
-$('stamFill').style.width=clamp(stamina,0,100)+'%';
-$('burstFill').style.width=clamp(burstEnergy,0,100)+'%';
-$('burstBtn').classList.toggle('ready',burstEnergy>=100);
-$('charNameHud').textContent=curChar().name+' Lv'+curChar().lv+'　'+ELEMENTS[curChar().element].icon;
-$('bottomHpFill').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
-$('bottomHpText').textContent=Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp+(shield>0?'　🛡'+shield:'');
-$('objective').textContent=questText()+'　｜　討伐 '+floorKills+'/'+quota+'　🌿'+herbs+' 🐟'+fish;
-renderParty();
-$('restBtn').disabled=p.usedRest||p.hp>=p.maxHp;
-$('restBtn').textContent=p.usedRest?'回復済み':'回復する';
-const{enemy:near,dist}=nearestEnemy();
-if(near){$('enemyName').textContent=near.name+(enemies.length>1?' 他'+(enemies.length-1)+'体':'');
-$('enemyHpFill').style.width=clamp(near.hp/near.maxHp*100,0,100)+'%';
-$('enemyDesc').textContent=near.desc+(near.element?'［'+ELEMENTS[near.element].name+'元素］':'')+' HP '+Math.max(0,Math.ceil(near.hp))+'/'+near.maxHp+'（距離 '+dist.toFixed(0)+'m）'}
-else{$('enemyName').textContent='索敵中…';$('enemyHpFill').style.width='0%';
-$('enemyDesc').textContent='敵影なし。草原を探索しよう。'}
+ if(!p)return;
+ $('lv').textContent=adventureRank;$('hp').textContent=Math.max(0,Math.ceil(p.hp))+'/'+p.maxHp;
+ $('atk').textContent=p.atk+curChar().atkBonus;$('shards').textContent=p.shards.toLocaleString();
+ $('hpFill').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
+ $('xpFill').style.width=clamp(adventureXp/adventureXpNeed*100,0,100)+'%';
+ $('floorHud').textContent='モンド地方 ・ 風渡りの草原';
+ $('build').textContent=chars.map(c=>ELEMENTS[c.element].icon+' '+c.name).join('　／　');
+ $('stamFill').style.width=clamp(stamina/staminaMax*100,0,100)+'%';
+ $('burstFill').style.width=clamp(burstEnergy,0,100)+'%';$('burstBtn').classList.toggle('ready',burstEnergy>=100);
+ $('charNameHud').textContent=curChar().name+' Lv'+curChar().lv+'　'+ELEMENTS[curChar().element].icon;
+ $('bottomHpFill').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
+ $('bottomHpText').textContent=Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp+(shield>0?'　🛡'+shield:'');
+ $('objective').textContent=questText();renderParty();
+ const {enemy:near,dist}=nearestEnemy();
+ if(near){
+  $('enemyName').textContent=near.name+(enemies.length>1?' 他'+(enemies.length-1)+'体':'');
+  $('enemyHpFill').style.width=clamp(near.hp/near.maxHp*100,0,100)+'%';
+  $('enemyDesc').textContent=near.desc+(near.element?'［'+ELEMENTS[near.element].name+'元素］':'')+' HP '+Math.max(0,Math.ceil(near.hp))+'/'+near.maxHp+'（距離 '+dist.toFixed(0)+'m）';
+ }else{
+  $('enemyName').textContent='近くに敵はいない';$('enemyHpFill').style.width='0%';
+  $('enemyDesc').textContent='探索を続けて、敵の拠点を見つけよう。';
+ }
 }
 function nearestEnemy(){let best=null,bd=1e9;
 for(const e of enemies){const d=Math.hypot(e.x-playerPos.x,e.z-playerPos.z);
@@ -883,64 +887,64 @@ f.el.style.top=((-projV.y*.5+.5)*innerHeight)+'px';
 f.el.style.opacity=String(1-k);return true})}
 
 // ---------- enemies ----------
-function spawnEnemy(manual=false){
-if(!p)return;
-const base=enemyTypes[Math.floor(Math.random()*enemyTypes.length)];
-const elite=Math.random()<Math.min(.3,.1+p.floor*.03);
-const ang=rand(0,Math.PI*2),dist=manual?rand(13,18):rand(16,24);
-let x=clamp(playerPos.x+Math.cos(ang)*dist,-WORLD_R+2,WORLD_R-2);
-let z=clamp(playerPos.z+Math.sin(ang)*dist,-WORLD_R+2,WORLD_R-2);
-if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<15){x=VILLAGE.x+16;z=VILLAGE.z+10}
-const scale=1+(p.floor-1)*.16;
-const e={kind:base.kind,name:(elite?'★ ':'')+base.kind,desc:base.desc,elite,
-hp:Math.round(base.hp*scale*(elite?2.1:1)),atk:base.atk+Math.floor((p.floor-1)/2)+(elite?2:0),
-shard:base.shard+(elite?5:0),speed:base.speed*rand(.92,1.08)*(elite?.92:1),
-x,z,phase:rand(0,6.28),flashAt:0,hitAt:0,state:'chase',stateUntil:0,nextLungeAt:0,orbHitAt:0,spawnAt:performance.now(),
-element:base.kind==='SLIME'?['fire','water','electro','ice'][Math.floor(Math.random()*4)]:['fire','water','electro','ice',null,null][Math.floor(Math.random()*6)],
-status:null,statusUntil:0,stunUntil:0};
-e.maxHp=e.hp;
-const built=buildEnemyMesh(e.kind,elite);
-e.mesh=built.group;e.bar=built.bar;e.barFg=built.fg;
-e.mesh.position.set(x,groundH(x,z),z);
-if(e.element){e.status=e.element;e.statusUntil=performance.now()+60000}
-const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.06,5,22),
-new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
-ring.rotation.x=Math.PI/2;ring.position.y=.14;ring.visible=false;
-e.mesh.add(ring);e.statusRing=ring;
-if(e.kind==='SLIME'&&e.mesh.userData.slimeBody)
-e.mesh.userData.slimeBody.material.color.set(ELEMENTS[e.element].hex);
-scene.add(e.mesh);enemies.push(e);
-burst(x,groundH(x,z)+.6,z,elite?0xffd47b:0xff8fa3,12,2.4);
-if(manual)log(e.name+' が現れた。','bad');
-renderHud();
+const WORLD_ENEMY_POINTS=[
+ {x:18,z:4},{x:31,z:-7},{x:39,z:-29},{x:5,z:-39},
+ {x:-28,z:-31},{x:-42,z:-5},{x:-35,z:31},{x:-5,z:39},
+ {x:35,z:34},{x:18,z:-32},{x:-8,z:-26},{x:43,z:8}
+];
+function spawnEnemy(manual=false,anchor=null){
+ if(!p)return;
+ const base=enemyTypes[Math.floor(Math.random()*enemyTypes.length)];
+ const elite=anchor&&anchor.elite!==undefined?anchor.elite:Math.random()<.12;
+ const ang=rand(0,Math.PI*2),dist=manual?rand(10,15):rand(16,24);
+ let x=anchor&&Number.isFinite(anchor.x)?anchor.x:clamp(playerPos.x+Math.cos(ang)*dist,-WORLD_R+2,WORLD_R-2);
+ let z=anchor&&Number.isFinite(anchor.z)?anchor.z:clamp(playerPos.z+Math.sin(ang)*dist,-WORLD_R+2,WORLD_R-2);
+ if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<14){x=VILLAGE.x+16;z=VILLAGE.z+10}
+ const scale=1+(adventureRank-1)*.035;
+ const e={kind:base.kind,name:(elite?'★ ':'')+base.kind,desc:base.desc,elite,
+  hp:Math.round(base.hp*scale*(elite?2.1:1)),atk:base.atk+Math.floor((adventureRank-1)/8)+(elite?2:0),
+  shard:base.shard+(elite?5:0),speed:base.speed*rand(.92,1.08)*(elite?.92:1),x,z,
+  anchorIndex:anchor&&Number.isInteger(anchor.id)?anchor.id:null,
+  phase:rand(0,6.28),flashAt:0,hitAt:0,state:'chase',stateUntil:0,nextLungeAt:0,orbHitAt:0,spawnAt:performance.now(),
+  element:base.kind==='SLIME'?['fire','water','electro','ice'][Math.floor(Math.random()*4)]:['fire','water','electro','ice',null,null][Math.floor(Math.random()*6)],
+  status:null,statusUntil:0,stunUntil:0};
+ e.maxHp=e.hp;
+ const built=buildEnemyMesh(e.kind,elite);e.mesh=built.group;e.bar=built.bar;e.barFg=built.fg;
+ e.mesh.position.set(x,groundH(x,z),z);
+ if(e.element){e.status=e.element;e.statusUntil=performance.now()+60000}
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.06,5,22),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
+ ring.rotation.x=Math.PI/2;ring.position.y=.14;ring.visible=false;e.mesh.add(ring);e.statusRing=ring;
+ if(e.kind==='SLIME'&&e.mesh.userData.slimeBody)e.mesh.userData.slimeBody.material.color.set(ELEMENTS[e.element].hex);
+ scene.add(e.mesh);enemies.push(e);burst(x,groundH(x,z)+.6,z,elite?0xffd47b:0xff8fa3,12,2.4);renderHud();
+}
+function spawnWorldEnemies(){
+ for(let i=0;i<WORLD_ENEMY_POINTS.length;i++){
+  if(!enemies.some(e=>e.anchorIndex===i))spawnEnemy(false,{...WORLD_ENEMY_POINTS[i],id:i});
+ }
 }
 function removeEnemyMesh(e){scene.remove(e.mesh)}
 function killEnemy(e){
-enemies=enemies.filter(x=>x!==e);removeEnemyMesh(e);
-p.kills++;floorKills++;
-const now=performance.now(),gy=groundH(e.x,e.z);
-combo=now<comboUntil?combo+1:1;comboUntil=now+3000;
-const gain=e.shard+p.shardBonus+p.onKillShards;
-addPickup('gem',e.x,gy+1,e.z,gain);
-if(Math.random()<.18)addPickup('heart',e.x+rand(-.8,.8),gy+1,e.z+rand(-.8,.8),4);
-p.hp=Math.min(p.maxHp,p.hp+p.onKillHeal);
-xp+=e.elite?2:1;burstEnergy=Math.min(100,burstEnergy+12);
-burst(e.x,gy+1,e.z,e.elite?0xffd47b:0xff8fa3,e.elite?36:20,e.elite?4.6:3.4);
-shake=Math.max(shake,e.elite?.5:.22);sfx.kill();
-if(combo>0&&combo%5===0){p.shards+=2;addFloat(combo+' COMBO +◆2',playerPos.x,groundH(playerPos.x,playerPos.z)+2.6,playerPos.z,'#ffd47b');showBanner(combo+' COMBO')}
-log(e.name+' を撃破。','good');questProgress('kill');
-if(DOMAIN.active){DOMAIN.kills++;
-if(DOMAIN.kills>=DOMAIN.target){DOMAIN.active=false;
-p.shards+=40;fate+=3;saveAccount();
-showBanner('秘境クリア！ ◆+40 ✦+3');sfx.level();
-burst(playerPos.x,groundH(playerPos.x,playerPos.z)+2,playerPos.z,0xc77dff,50,5)}
-else toast('秘境：'+DOMAIN.kills+'/'+DOMAIN.target)}
-if(!waveSpawned&&floorKills>=Math.ceil(quota/2)){waveSpawned=true;showBanner('増援接近');
-log('増援が接近している。','bad');spawnEnemy(true);spawnEnemy(true);spawnEnemy(true)}
-if(floorKills>=quota)descend();
-if(xp>=xpNeed&&p.hp>0){xp-=xpNeed;level++;xpNeed+=2;
-log('レベルアップ！ Lv'+level,'good');showBanner('LEVEL UP');sfx.level();offerSkill()}
-renderHud();
+ enemies=enemies.filter(x=>x!==e);removeEnemyMesh(e);p.kills++;
+ if(Number.isInteger(e.anchorIndex))worldRespawns.set(e.anchorIndex,performance.now()+45000);
+ const gy=groundH(e.x,e.z),gain=e.shard;addPickup('gem',e.x,gy+1,e.z,gain);
+ if(Math.random()<.18)addPickup('heart',e.x+rand(-.8,.8),gy+1,e.z+rand(-.8,.8),8);
+ adventureXp+=e.elite?36:16;burstEnergy=Math.min(100,burstEnergy+12);
+ burst(e.x,gy+1,e.z,e.elite?0xffd47b:0xff8fa3,e.elite?36:20,e.elite?4.6:3.4);
+ shake=Math.max(shake,e.elite?.5:.22);sfx.kill();log(e.name+' を撃破。冒険経験値を獲得。','good');questProgress('kill');
+ while(adventureXp>=adventureXpNeed){
+  adventureXp-=adventureXpNeed;adventureRank++;adventureXpNeed=Math.round(adventureXpNeed*1.18);
+  p.maxHp+=4;p.hp=Math.min(p.maxHp,p.hp+15);
+  chars.forEach((c,i)=>{if(i!==activeChar&&c.hp>0)c.hp=Math.min(p.maxHp,c.hp+8)});
+  showBanner('冒険ランク '+adventureRank);toast('冒険ランクが上昇！最大HPが少し増加しました。');sfx.level();
+ }
+ if(DOMAIN.active){
+  DOMAIN.kills++;
+  if(DOMAIN.kills>=DOMAIN.target){
+   DOMAIN.active=false;p.shards+=240;fate+=2;showBanner('秘境を踏破！ モラ +240');sfx.level();
+   burst(playerPos.x,groundH(playerPos.x,playerPos.z)+2,playerPos.z,0xc77dff,50,5);
+  }else toast('秘境：'+DOMAIN.kills+'/'+DOMAIN.target);
+ }
+ renderHud();saveAccount();
 }
 function applyReaction(e,element,damage){
 const now=performance.now();
@@ -999,17 +1003,6 @@ addFloat('-'+damage,e.x,groundH(e.x,e.z)+2.1,e.z,color||'#dffcff');
 burst(e.x,groundH(e.x,e.z)+1.1,e.z,element?ELEMENTS[element].hex:0xaef7ff,8,2.6);
 if(e.hp<=0)killEnemy(e);
 }
-function descend(){
-p.floor++;floorKills=0;quota=6+(p.floor-1)*3;waveSpawned=false;
-for(const e of enemies)removeEnemyMesh(e);
-enemies=[];p.usedRest=false;
-p.hp=Math.min(p.maxHp,p.hp+4);
-showBanner('SECTOR '+String(p.floor).padStart(2,'0'));
-log('討伐ノルマ達成。SECTOR '+p.floor+' へ進んだ。','good');sfx.level();
-spawnTimer=2.2;spawnEnemy();
-renderHud();
-}
-
 // ---------- pickups / projectiles / effects ----------
 const gemGeo=new THREE.OctahedronGeometry(.3,0);
 const gemMat=new THREE.MeshStandardMaterial({color:0xffd47b,emissive:0x8c6420,emissiveIntensity:.9,flatShading:true});
