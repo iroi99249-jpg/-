@@ -297,7 +297,8 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
   <button class="iconbtn" id="menuBtn" title="メニュー">☰</button>
   <button class="iconbtn" id="photoBtn" title="写真モード">📷</button>
   <button class="iconbtn" id="timeBtn" title="昼夜切替">🌙</button>
-  <button class="iconbtn" id="villageBtn" title="村へ戻る">🏠</button>
+  <button class="iconbtn" id="villageBtn" title="村へワープ">🏠</button>
+  <button class="iconbtn" id="soundBtn" title="サウンド">♫</button>
 </div>
 <div id="topIcons"><button class="iconbtn" id="photoExit">✕</button></div>
 <div id="toast"></div>
@@ -319,9 +320,6 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 
 <div class="controls" id="joyBase"><div id="joyKnob"></div></div>
 <div class="controls" id="actions">
-  <button class="pill" id="soundBtn">音 ON</button>
-  <button class="pill primary" id="exploreBtn">敵を呼ぶ</button>
-  <button class="pill" id="restBtn">回復する</button>
   <div style="display:flex;align-items:flex-end;gap:10px">
     <button class="skillbtn" id="burstBtn" style="background:radial-gradient(circle at 35% 30%,#b8862e,#6e4d12)">元素爆発</button>
     <button class="skillbtn" id="skillBtn" style="background:radial-gradient(circle at 35% 30%,#3d8fa8,#17455c)">元素スキル</button>
@@ -739,7 +737,7 @@ try{
  const save=JSON.parse(localStorage.getItem('undercore-account')||'null');
  if(save){
   fate=save.fate??8;pity=save.pity||0;oculi=save.oculi||0;savedMora=save.mora||0;
-  adventureRank=save.adventureRank||1;adventureXp=save.adventureXp||0;
+  adventureRank=save.adventureRank||1;adventureXp=save.adventureXp||0;adventureXpNeed=save.adventureXpNeed||100;
   (save.openedChests||[]).forEach(id=>openedChestIds.add(id));
   (save.unlockedWaypoints||[]).forEach(id=>unlockedWaypointIds.add(id));
   if(Array.isArray(save.foundOculi))save.foundOculi.forEach(id=>foundOculiIds.add(id));
@@ -756,7 +754,7 @@ try{
 function saveAccount(){
  try{
   localStorage.setItem('undercore-account',JSON.stringify({
-   fate,pity,oculi,partyIds,mora:p?p.shards:savedMora,adventureRank,adventureXp,
+   fate,pity,oculi,partyIds,mora:p?p.shards:savedMora,adventureRank,adventureXp,adventureXpNeed,
    openedChests:[...openedChestIds],unlockedWaypoints:[...unlockedWaypointIds],foundOculi:[...foundOculiIds],
    roster:Object.fromEntries(roster.map(c=>[c.id,{owned:c.owned,lv:c.lv,constellation:c.constellation}]))
   }));
@@ -1559,7 +1557,7 @@ const b=document.createElement('button');
 b.className='menutab'+(menuTab===id?' active':'');b.textContent=label;
 b.onclick=()=>{menuTab=id;renderMenu()};
 tabBox.appendChild(b)}
-$('menuMeta').textContent='◆ シャード '+(p?p.shards:0)+'　✦ 紡がれた運命 '+fate+
+$('menuMeta').textContent='モラ '+(p?p.shards:0)+'　✦ 祈願アイテム '+fate+
 '　🍃 風の瞳 '+oculi+'/12　🌿 薬草 '+herbs+'　🐟 魚 '+fish;
 const body=$('menuBody');body.innerHTML='';
 if(menuTab==='chars'){
@@ -1629,10 +1627,10 @@ body.appendChild(row);
 }else if(menuTab==='quest'){
 $('menuTitle').textContent='冒険手帳・依頼';
 const q=document.createElement('p');
-q.textContent=quest?questText()+'　報酬 ◆'+quest.reward:'受注中のクエストはない。村長ハルに話しかけよう。';
+q.textContent=quest?questText()+'　報酬 '+quest.reward+' モラ':'受注中のクエストはない。村長ハルに話しかけよう。';
 body.appendChild(q);
 const d=document.createElement('p');
-d.textContent='討伐ノルマ：'+floorKills+'/'+quota+'（SECTOR '+(p?p.floor:1)+'）　秘境：'+(DOMAIN.active?DOMAIN.kills+'/'+DOMAIN.target:'未挑戦');
+d.textContent='冒険ランク '+adventureRank+'　｜　討伐 '+(p?p.kills:0)+'体　｜　秘境 '+(DOMAIN.active?DOMAIN.kills+'/'+DOMAIN.target:'未挑戦');
 body.appendChild(d);
 }else{
 $('menuTitle').textContent='バッグ';
@@ -2165,15 +2163,6 @@ const jumpBtn=$('jumpBtn');
 jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();jumpHeld=true;tryJump()});
 for(const ev of['pointerup','pointercancel','pointerleave'])
 jumpBtn.addEventListener(ev,()=>jumpHeld=false);
-$('exploreBtn').onclick=()=>{if(p&&p.hp>0&&!awaitingSkill)spawnEnemy(true)};
-$('restBtn').onclick=()=>{
-if(!p||p.usedRest||p.hp>=p.maxHp||awaitingSkill)return;
-p.usedRest=true;
-const heal=Math.max(1,8+p.restBonus-p.healPenalty);
-p.hp=Math.min(p.maxHp,p.hp+heal);
-chars.forEach((c,i)=>{if(i!==activeChar&&c.hp>0)c.hp=Math.min(p.maxHp,c.hp+heal*.6)});
-addFloat('+'+heal,playerPos.x,groundH(playerPos.x,playerPos.z)+2.4,playerPos.z,'#a2f5cf');
-log('休息した。HP +'+heal,'good');sfx.pickup();renderHud()};
 $('menuBtn').onclick=()=>openMenu('chars');
 $('menuClose').onclick=closeMenu;
 $('interactBtn').addEventListener('pointerdown',e=>{e.preventDefault();
@@ -2186,7 +2175,7 @@ $('villageBtn').onclick=()=>{if(!p||overlaysOpen())return;
 playerPos.x=VILLAGE.x;playerPos.z=VILLAGE.z+6;playerY=0;vy=0;facing=Math.PI;camYaw=0;
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1.4,playerPos.z,0x72e7ef,24,3.4);
 toast('村に戻った');sfx.dash()};
-$('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'音 OFF':'音 ON';if(!muted)initAudio()};
+$('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'♪':'♫';if(!muted)initAudio()};
 function tryLandscape(){
 try{if(matchMedia('(pointer:coarse)').matches){
 const el=document.documentElement;
@@ -2196,7 +2185,6 @@ screen.orientation.lock('landscape').catch(()=>{});
 }}catch(_){}
 }
 $('startBtn').onclick=()=>{initAudio();tryLandscape();start()};
-$('retryBtn').onclick=()=>{initAudio();start()};
 $('rotateOk').onclick=()=>document.body.classList.add('portrait-ok');
 addEventListener('keydown',e=>{
 const k=e.key.toLowerCase();
