@@ -31,7 +31,7 @@ button:disabled{opacity:.38;cursor:not-allowed}
 #runLabel{font-size:9px;letter-spacing:.18em;color:var(--muted)}
 #enemyHud{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:10px 12px;width:min(232px,44vw)}
 .enemyrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-#enemyName{font-weight:800;font-size:13px;letter-spacing:.04em}
+#enemyName{font-weight:800;font-size:13px;letter-spacing:.04em;white-space:nowrap}
 #enemyState{color:var(--red);font-size:9px;letter-spacing:.16em;font-weight:800}
 .ebar{height:9px;border-radius:99px;background:#263348;overflow:hidden;margin-top:7px}
 .ebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e65e75,#ff9c8f);transition:width .2s}
@@ -75,7 +75,8 @@ button:disabled{opacity:.38;cursor:not-allowed}
   #statusHud{width:min(210px,50vw);padding:8px 10px}
   #enemyHud{width:min(190px,44vw);padding:8px 10px}
   #enemyDesc{display:none}
-  #logHud{width:44vw;bottom:calc(158px + env(safe-area-inset-bottom));font-size:10px}
+  #logHud{left:12px;transform:none;text-align:left;width:46vw;bottom:calc(162px + env(safe-area-inset-bottom));font-size:10px}
+  #enemyName{font-size:11px}
   .choices{grid-template-columns:1fr}
   .choice{min-height:auto}
   .startvisual{font-size:54px}
@@ -108,7 +109,7 @@ button:disabled{opacity:.38;cursor:not-allowed}
   <div class="brand">UNDERCORE<small>DESCEND INTO THE UNKNOWN</small></div>
   <div class="hpbar" id="hpBarWrap"><i id="hpBar"></i></div>
   <div class="hpbar" style="height:6px;margin:0 0 5px"><i id="xpBar" style="width:0;background:linear-gradient(90deg,#4fb9c9,#aef7ff)"></i></div>
-  <div class="statline"><span>Lv <b id="level">1</b></span><span>HP <b id="hp">—</b></span><span>攻撃 <b id="atk">—</b></span><span>階層 <b id="floor">—</b></span><span>◆ <b id="shards">—</b></span></div>
+  <div class="statline"><span>Lv <b id="level">1</b></span><span>HP <b id="hp">—</b></span><span>攻撃 <b id="atk">—</b></span><span>階層 <b id="floor">—</b></span><span>◆ <b id="shards">—</b></span><span>討伐 <b id="quota">0/6</b></span></div>
   <div id="build"><span class="empty">スキル未獲得</span></div>
 </div>
 <div class="hud panel" id="floorHud"><div id="floorLabel">未探索</div><div id="runLabel">NO ACTIVE RUN</div></div>
@@ -190,13 +191,13 @@ let cam={x:0,y:0},camSnap=true,walkPhase=0,moving=false,effects=[],floats=[],sha
 function log(t,cls=''){const el=document.createElement('div');el.textContent=t;if(cls)el.className=cls;$('log').prepend(el);while($('log').children.length>18)$('log').lastChild.remove()}
 function start(){runId++;
 p={hp:30,maxHp:30,atk:5,armor:0,shards:0,floor:1,kills:0,skills:[],onKillHeal:0,onKillShards:0,healPenalty:0,healBonus:0,shardBonus:0,eliteBonus:0,echo:false,thorns:0,usedRest:false};
-enemies=[];room=0;turn=0;awaitingSkill=false;effects=[];floats=[];spawnTimer=2.6;floorKills=0;quota=6;level=1;xp=0;xpNeed=3;attacking=false;iframesUntil=0;
+enemies=[];room=0;turn=0;awaitingSkill=false;effects=[];floats=[];spawnTimer=3.5;floorKills=0;quota=6;level=1;xp=0;xpNeed=3;attacking=false;iframesUntil=0;
 map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';camSnap=true;resetJoy();keys.clear();
 $('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');$('skillOverlay').classList.add('hidden');
 $('moveControls').classList.remove('hidden');
 $('exploreBtn').disabled=false;$('attackBtn').disabled=false;$('restBtn').disabled=false;
 $('runLabel').textContent='RUN #'+String(runId).padStart(3,'0');
-$('log').innerHTML='';log('潜行開始。未知の領域へ進入した。','good');spawnEnemy();spawnEnemy();render()}
+$('log').innerHTML='';log('潜行開始。未知の領域へ進入した。','good');spawnEnemy();render()}
 function makeMap(){const w=9,h=7,a=Array.from({length:h},()=>Array(w).fill(0));
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x===0||y===0||x===w-1||y===h-1)a[y][x]=1;else a[y][x]=Math.random()<.12?1:0}
 a[1][1]=0;a[h-2][w-2]=0;
@@ -339,7 +340,7 @@ for(const e of enemies){const d=Math.hypot(e.x-playerPos.x,e.y-playerPos.y);if(d
 return{enemy:best,dist:bd}}
 function renderHud(){if(!p)return;
 $('hp').textContent=p.hp+'/'+p.maxHp;$('atk').textContent=p.atk;$('floor').textContent=p.floor;$('shards').textContent=p.shards;
-$('level').textContent=level;$('xpBar').style.width=Math.min(100,xp/xpNeed*100)+'%';
+$('level').textContent=level;$('quota').textContent=floorKills+'/'+quota;$('xpBar').style.width=Math.min(100,xp/xpNeed*100)+'%';
 const ratio=Math.max(0,p.hp/p.maxHp);$('hpBar').style.width=(ratio*100)+'%';
 $('hpBarWrap').classList.toggle('low',ratio<=.3);
 $('floorLabel').textContent='SECTOR '+String(p.floor).padStart(2,'0')+' / 討伐 '+floorKills+'/'+quota;
@@ -354,13 +355,13 @@ else{$('enemyName').textContent='反応なし';$('enemyState').textContent='CLEA
 $('enemyDesc').textContent='周囲に敵性反応はありません。'}
 $('restBtn').disabled=p.usedRest||p.hp===p.maxHp}
 function render(){renderHud();draw()}
-const enemySpeed={'CAVE CRAWLER':1.3,'HOLLOW STALKER':1.08,'IRON WRAITH':.82,'ABYSSAL MITE':1.18};
+const enemySpeed={'CAVE CRAWLER':1.15,'HOLLOW STALKER':.98,'IRON WRAITH':.75,'ABYSSAL MITE':1.05};
 function spawnEnemy(manual){if(!p||p.hp<=0)return;
-const cap=Math.min(8,3+p.floor);
+const cap=Math.min(7,2+p.floor);
 if(!manual&&enemies.length>=cap)return;
 let sx=7.5,sy=5.5;
 for(let i=0;i<24;i++){const tx=1+Math.floor(Math.random()*7),ty=1+Math.floor(Math.random()*5);
-if(map[ty][tx]===0&&Math.hypot(tx+.5-playerPos.x,ty+.5-playerPos.y)>=3){sx=tx+.5;sy=ty+.5;break}}
+if(map[ty][tx]===0&&Math.hypot(tx+.5-playerPos.x,ty+.5-playerPos.y)>=3.5){sx=tx+.5;sy=ty+.5;break}}
 const base=enemyTypes[Math.floor(Math.random()*enemyTypes.length)],scale=1+(p.floor-1)*.28;
 const e={...base,kind:base.name,x:sx,y:sy,maxHp:Math.round(base.hp*scale),hp:Math.round(base.hp*scale),
 atk:Math.round(base.atk*scale),shard:base.shard,elite:!!base.elite,speed:enemySpeed[base.name]||1,
@@ -374,7 +375,7 @@ enemies=[];floorKills=0;quota=6+(p.floor-1)*3;p.usedRest=false;spawnTimer=2.2;
 p.hp=Math.min(p.maxHp,p.hp+4);
 log('討伐ノルマ達成。SECTOR '+p.floor+' へ降下した。','good');
 floats.push({text:'SECTOR '+p.floor,x:playerPos.x,y:playerPos.y,t0:performance.now(),color:'#72e7ef'});
-spawnEnemy();spawnEnemy()}
+spawnEnemy()}
 function killEnemy(e){enemies=enemies.filter(x=>x!==e);p.kills++;floorKills++;
 const gain=e.shard+p.shardBonus+p.onKillShards;p.shards+=gain;
 p.hp=Math.min(p.maxHp,p.hp+p.onKillHeal);
@@ -406,7 +407,7 @@ for(const e of hits)if(e.hp<=0)killEnemy(e);
 renderHud()}
 function updateEnemies(dt){const now=performance.now();
 spawnTimer-=dt;
-if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(1.4,2.9-p.floor*.18)}
+if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(1.8,3.4-p.floor*.2)}
 for(const e of enemies){
 if(now-e.spawnAt<380)continue;
 const dx=playerPos.x-e.x,dy=playerPos.y-e.y,d=Math.hypot(dx,dy);
