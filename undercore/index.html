@@ -2014,65 +2014,32 @@ sun.position.set(playerPos.x-38,gy+42,playerPos.z-26);
 sun.target.position.set(playerPos.x,gy,playerPos.z);
 }
 
-// ---------- skill choice / run flow ----------
-function offerSkill(){
-awaitingSkill=true;
-$('skillMeta').textContent='今回の探索に持ち込めるのは、選んだ力だけ。（Lv'+level+'・'+p.skills.length+' SKILLS）';
-const pool=skills.filter(s=>!p.skills.includes(s));
-let choices;
-if(pool.length>=3){
-choices=[...pool].sort(()=>Math.random()-.5).slice(0,3);
-}else{
-choices=[
-{id:'reward-heal',name:'深層の雫',type:'REWARD',desc:'HPを10回復する。',apply:q=>q.hp=Math.min(q.maxHp,q.hp+10)},
-{id:'reward-shard',name:'シャードの塊',type:'REWARD',desc:'シャード +8。',apply:q=>q.shards+=8},
-{id:'reward-atk',name:'研磨',type:'REWARD',desc:'攻撃力 +1。',apply:q=>q.atk+=1}
-];
-}
-const box=$('choices');box.innerHTML='';
-for(const s of choices){
-const b=document.createElement('button');b.className='choice';
-b.innerHTML='<span class="icon">'+(skillIcons[s.id]||'✦')+'</span><em>'+s.type+'</em><b>'+s.name+'</b><small>'+s.desc+'</small>';
-b.onclick=()=>{
-s.apply(p);
-if(skills.includes(s))p.skills.push(s);
-log('スキル「'+s.name+'」を取得した。','good');
-burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1.6,playerPos.z,0xffd47b,26,3.6);
-$('skillOverlay').classList.add('hidden');
-awaitingSkill=false;renderHud();
-};
-box.appendChild(b);
-}
-$('skillOverlay').classList.remove('hidden');
-}
-function endRun(){
-$('endReport').textContent='SECTOR '+p.floor+' で倒れた。Lv'+level+'／討伐 '+p.kills+' 体／シャード ◆'+p.shards+'／スキル '+p.skills.length+' 個。';
-$('endOverlay').classList.remove('hidden');
-$('attackBtn').disabled=true;
+// ---------- persistent adventure flow ----------
+function respawnAtStatue(){
+ playerPos.x=STATUE.x;playerPos.z=STATUE.z+4;playerY=0;vy=0;shield=0;burstEnergy=0;
+ chars.forEach(c=>{c.hp=Math.max(1,Math.ceil(p.maxHp*.6))});
+ p.hp=chars[activeChar].hp;iframesUntil=performance.now()+2200;
+ showBanner('七天神像へ帰還');toast('パーティを立て直しました。冒険の進行状況は失われません。');
+ saveAccount();renderHud();
 }
 function start(){
-p=newPlayer();level=1;xp=0;xpNeed=3;floorKills=0;quota=6;
-roster.forEach(c=>c.hp=30);activeChar=0;shield=0;DOMAIN.active=false;
-roster.forEach(c=>c.built.group.visible=false);
-players=chars.map(c=>c.built);player=players[0];player.group.visible=true;
-stamina=staminaMax;burstEnergy=0;skillReadyAt=0;playerY=0;vy=0;
-herbs=0;fish=0;quest=null;fishing=null;hideDialog();
-waveSpawned=false;awaitingSkill=false;combo=0;swing=0;
-novaTimer=4;thunderTimer=3;spawnTimer=5;logLines=[];
-for(const e of enemies)removeEnemyMesh(e);enemies=[];
-for(const pk of pickups)scene.remove(pk.mesh);pickups=[];
-for(const pr of projectiles)scene.remove(pr.mesh);projectiles=[];
-for(const ef of effects)scene.remove(ef.mesh);effects=[];
-playerPos.x=0;playerPos.z=6;facing=Math.PI;camYaw=0;camPitch=.42;
-$('startOverlay').classList.add('hidden');
-document.body.classList.remove('pre-start');
-$('endOverlay').classList.add('hidden');
-$('attackBtn').disabled=false;
-log('探索開始。風の草原へ足を踏み入れた。村は北西、池は南東。','good');
-setTimeout(()=>toast('🏠 村は北西 ／ 🎣 池は南東 ／ やることは自由！'),600);
-showBanner('SECTOR 01');
-spawnEnemy();
-renderHud();
+ p=newPlayer();p.maxHp=100+(adventureRank-1)*4;p.hp=p.maxHp;
+ roster.forEach(c=>c.hp=p.maxHp);activeChar=0;shield=0;DOMAIN.active=false;
+ roster.forEach(c=>c.built.group.visible=false);
+ players=chars.map(c=>c.built);player=players[0];player.group.visible=true;
+ stamina=staminaMax;burstEnergy=0;skillReadyAt=0;playerY=0;vy=0;
+ herbs=0;fish=0;quest=null;fishing=null;hideDialog();awaitingSkill=false;swing=0;logLines=[];
+ for(const e of enemies)removeEnemyMesh(e);enemies=[];
+ for(const pk of pickups)scene.remove(pk.mesh);pickups=[];
+ for(const pr of projectiles)scene.remove(pr.mesh);projectiles=[];
+ for(const ef of effects)scene.remove(ef.mesh);effects=[];
+ worldRespawns.clear();
+ playerPos.x=0;playerPos.z=6;facing=Math.PI;camYaw=0;camPitch=.42;
+ $('startOverlay').classList.add('hidden');document.body.classList.remove('pre-start');
+ $('attackBtn').disabled=false;
+ log('冒険を開始。風渡りの草原を自由に探索しよう。','good');
+ setTimeout(()=>toast('ワープポイント・宝箱・風の瞳を探してみよう。'),600);
+ showBanner('冒険開始');spawnWorldEnemies();renderHud();saveAccount();
 }
 
 // ---------- elemental skill & burst ----------
