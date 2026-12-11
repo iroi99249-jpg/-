@@ -80,6 +80,21 @@ button:disabled{opacity:.38;cursor:not-allowed}
   .choice{min-height:auto}
   .startvisual{font-size:54px}
 }
+#rotateOverlay{display:none;position:fixed;inset:0;z-index:8;background:rgba(3,8,17,.92);backdrop-filter:blur(10px);place-items:center;padding:24px;text-align:center}
+#rotateOverlay .phone{font-size:64px;display:inline-block;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+#rotateOverlay h2{margin:14px 0 6px;font-size:24px}
+#rotateOverlay p{color:var(--muted);font-size:13px;margin:0}
+@media(orientation:portrait) and (max-width:820px){body:not(.portrait-ok) #rotateOverlay{display:grid}}
+@media(max-height:500px){
+  #statusHud{padding:7px 10px}
+  .brand small{display:none}
+  #enemyDesc{display:none}
+  #logHud{bottom:calc(8px + env(safe-area-inset-bottom));font-size:10px}
+  .joystick{width:112px;height:112px}
+  .attackbig{width:84px;height:84px}
+  .pill{padding:7px 13px;font-size:12px}
+}
 @media(max-width:420px){
   .joystick{width:122px;height:122px}
   .attackbig{width:90px;height:90px}
@@ -92,7 +107,8 @@ button:disabled{opacity:.38;cursor:not-allowed}
 <div class="hud panel" id="statusHud">
   <div class="brand">UNDERCORE<small>DESCEND INTO THE UNKNOWN</small></div>
   <div class="hpbar" id="hpBarWrap"><i id="hpBar"></i></div>
-  <div class="statline"><span>HP <b id="hp">—</b></span><span>攻撃 <b id="atk">—</b></span><span>階層 <b id="floor">—</b></span><span>◆ <b id="shards">—</b></span></div>
+  <div class="hpbar" style="height:6px;margin:0 0 5px"><i id="xpBar" style="width:0;background:linear-gradient(90deg,#4fb9c9,#aef7ff)"></i></div>
+  <div class="statline"><span>Lv <b id="level">1</b></span><span>HP <b id="hp">—</b></span><span>攻撃 <b id="atk">—</b></span><span>階層 <b id="floor">—</b></span><span>◆ <b id="shards">—</b></span></div>
   <div id="build"><span class="empty">スキル未獲得</span></div>
 </div>
 <div class="hud panel" id="floorHud"><div id="floorLabel">未探索</div><div id="runLabel">NO ACTIVE RUN</div></div>
@@ -105,7 +121,7 @@ button:disabled{opacity:.38;cursor:not-allowed}
 <div id="moveControls" class="hidden">
   <div class="joystick" id="joystick" role="application" aria-label="移動ジョイスティック"><div class="joyknob" id="joyKnob"></div></div>
   <div class="actions">
-    <button class="pill primary" id="exploreBtn">探索する</button>
+    <button class="pill primary" id="exploreBtn">敵を呼ぶ</button>
     <button class="pill" id="restBtn" disabled>回復する</button>
     <button class="attackbig" id="attackBtn" disabled>攻撃</button>
   </div>
@@ -114,9 +130,15 @@ button:disabled{opacity:.38;cursor:not-allowed}
   <div class="startvisual">⌁</div>
   <div class="eyebrow">UNKNOWN ZONE / ENTRY POINT</div>
   <h2>UNDERCORE</h2>
-  <p>地下深層に眠る未知の領域を探索せよ。左スティックで進み、敵を倒し、スキルを選んで自分だけのビルドを組み上げる。倒れれば探索は終了する。次の潜行は、また違う姿になる。</p>
-  <p>操作：左ジョイスティックで移動／右の丸ボタンで攻撃（PCはWASD・矢印キー長押し、Spaceで攻撃）</p>
+  <p>地下深層に眠る未知の領域を探索せよ。敵はリアルタイムで襲ってくる。左スティックで動き回り、攻撃ボタンで斬り倒し、レベルアップでスキルを選んでビルドを組み上げよ。各階層の討伐ノルマを達成すると深層へ進む。</p>
+  <p>操作：左ジョイスティックで移動／右の丸ボタン長押しで連続攻撃（PCはWASD・矢印キー長押し、Space長押しで攻撃）。<b>横画面推奨</b>です。</p>
   <button class="bigbtn" id="startBtn">潜行を開始する　→</button>
+</div></div>
+<div id="rotateOverlay"><div>
+  <div class="phone">📱</div>
+  <h2>横画面推奨</h2>
+  <p>UNDERCOREは横画面で遊ぶのがおすすめです。<br>スマホを横にしてください。</p>
+  <button class="bigbtn" id="rotateOk">このまま縦で遊ぶ</button>
 </div></div>
 <div class="overlay hidden" id="skillOverlay"><div class="modal">
   <div class="eyebrow">NEW ABILITY DETECTED</div>
@@ -161,19 +183,20 @@ const enemyTypes=[
 {name:'IRON WRAITH',desc:'朽ちた装甲をまとった残骸。',hp:18,atk:5,shard:4,elite:true},
 {name:'ABYSSAL MITE',desc:'深層から這い出した異形。',hp:11,atk:3,shard:3}
 ];
-let p=null,enemy=null,room=0,map=[],playerPos={x:1.5,y:1.5},enemyPos={x:2.5,y:1.5},turn=0,awaitingSkill=false,runId=0;
+let p=null,enemies=[],room=0,map=[],playerPos={x:1.5,y:1.5},turn=0,awaitingSkill=false,runId=0;
+let spawnTimer=0,floorKills=0,quota=6,level=1,xp=0,xpNeed=3,nextAttackAt=0,attacking=false,iframesUntil=0;
 let joy={x:0,y:0},keys=new Set(),lastTile='1,1',facing=0,lastFrame=performance.now();
 let cam={x:0,y:0},camSnap=true,walkPhase=0,moving=false,effects=[],floats=[],shake=0,hurtAt=-9999,enemyFlashAt=-9999;
 function log(t,cls=''){const el=document.createElement('div');el.textContent=t;if(cls)el.className=cls;$('log').prepend(el);while($('log').children.length>18)$('log').lastChild.remove()}
 function start(){runId++;
 p={hp:30,maxHp:30,atk:5,armor:0,shards:0,floor:1,kills:0,skills:[],onKillHeal:0,onKillShards:0,healPenalty:0,healBonus:0,shardBonus:0,eliteBonus:0,echo:false,thorns:0,usedRest:false};
-enemy=null;room=0;turn=0;awaitingSkill=false;effects=[];floats=[];
+enemies=[];room=0;turn=0;awaitingSkill=false;effects=[];floats=[];spawnTimer=2.6;floorKills=0;quota=6;level=1;xp=0;xpNeed=3;attacking=false;iframesUntil=0;
 map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';camSnap=true;resetJoy();keys.clear();
 $('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');$('skillOverlay').classList.add('hidden');
 $('moveControls').classList.remove('hidden');
-$('exploreBtn').textContent='探索する';$('exploreBtn').disabled=false;$('attackBtn').disabled=true;$('restBtn').disabled=false;
+$('exploreBtn').disabled=false;$('attackBtn').disabled=false;$('restBtn').disabled=false;
 $('runLabel').textContent='RUN #'+String(runId).padStart(3,'0');
-$('log').innerHTML='';log('潜行開始。未知の領域へ進入した。','good');render()}
+$('log').innerHTML='';log('潜行開始。未知の領域へ進入した。','good');spawnEnemy();spawnEnemy();render()}
 function makeMap(){const w=9,h=7,a=Array.from({length:h},()=>Array(w).fill(0));
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x===0||y===0||x===w-1||y===h-1)a[y][x]=1;else a[y][x]=Math.random()<.12?1:0}
 a[1][1]=0;a[h-2][w-2]=0;
@@ -182,7 +205,7 @@ const seen=new Set(['1,1']),q=[[1,1]];
 while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(a[ny]?.[nx]===0&&!seen.has(k)){seen.add(k);q.push([nx,ny])}}}
 if(!seen.has((w-2)+','+(h-2))){for(let x=1;x<=w-2;x++)a[1][x]=0;for(let y=1;y<=h-2;y++)a[y][w-2]=0}
 return a}
-function tileSize(){return Math.max(58,Math.min(128,Math.min(viewW*0.24,viewH*0.16)))}
+function tileSize(){return Math.max(58,Math.min(128,Math.min(viewW*0.22,viewH*0.20)))}
 function project(x,y){const t=tileSize();return{x:x*t-cam.x,y:y*t*0.62-cam.y,t,th:t*0.62}}
 function hash(x,y){let n=(x*73856093)^(y*19349663);n=(n^(n>>13))*1274126177;return((n^(n>>16))>>>0)/4294967295}
 function ellipse(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2)}
@@ -233,22 +256,24 @@ ctx.fillStyle='#dffcff';ctx.shadowColor='#72e7ef';ctx.shadowBlur=12;ellipse(0,-s
 ctx.strokeStyle='#8a6a45';ctx.lineWidth=Math.max(3,s*.045);ctx.beginPath();ctx.moveTo(s*.4,-s*.05);ctx.lineTo(s*.48,-s*1.02);ctx.stroke();
 ctx.fillStyle='#aef7ff';ctx.shadowColor='#72e7ef';ctx.shadowBlur=14;ellipse(s*.49,-s*1.08,s*.07,s*.09);ctx.fill();ctx.shadowBlur=0;
 ctx.restore()}
-function drawEnemy(now){if(!enemy)return;const a=project(enemyPos.x,enemyPos.y),s=a.t*(enemy.elite?1.22:1);
-const bob=Math.sin(now/380)*s*.03,flash=now-enemyFlashAt<130;
+function drawEnemy(e,now){const a=project(e.x,e.y),s=a.t*(e.elite?1.22:1);
+const spawnK=Math.min(1,(now-e.spawnAt)/380);
+if(spawnK<1){ctx.strokeStyle=`rgba(255,113,135,${.8*(1-spawnK)})`;ctx.lineWidth=3;ellipse(a.x,a.y,a.t*(.55-.25*spawnK),a.th*(.55-.25*spawnK));ctx.stroke()}
+const bob=Math.sin(now/380+e.phase)*s*.03,flash=now-e.flashAt<130;
 ctx.fillStyle='rgba(0,0,0,.5)';ellipse(a.x,a.y+s*.06,s*.36,s*.11);ctx.fill();
 ctx.save();ctx.translate(a.x,a.y-bob);
 const body=flash?'#ffd7de':'#2a1626',accent=flash?'#ffffff':'#ff7187';
-if(enemy.kind==='CAVE CRAWLER'){
+if(e.kind==='CAVE CRAWLER'){
 ctx.strokeStyle=body;ctx.lineWidth=Math.max(3,s*.05);
 for(const dir of[-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(dir*s*.18,-s*.28);ctx.lineTo(dir*s*.48,-s*(.42-i*.16));ctx.lineTo(dir*s*.56,-s*.02);ctx.stroke()}
 ctx.fillStyle=body;ellipse(0,-s*.34,s*.36,s*.28);ctx.fill();
 ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=10;
 for(const dx of[-.14,-.05,.05,.14]){ellipse(dx*s,-s*.42,s*.032,s*.045);ctx.fill()}ctx.shadowBlur=0;
-}else if(enemy.kind==='HOLLOW STALKER'){
+}else if(e.kind==='HOLLOW STALKER'){
 const g=ctx.createLinearGradient(0,-s*1.25,0,0);g.addColorStop(0,flash?'#fff':'#1a2438');g.addColorStop(1,'rgba(10,14,24,.25)');
 ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-s*1.28);ctx.bezierCurveTo(s*.3,-s*1.1,s*.26,-s*.4,s*.4,-s*.02);ctx.quadraticCurveTo(s*.15,-s*.16,0,-s*.02);ctx.quadraticCurveTo(-s*.15,-s*.16,-s*.4,-s*.02);ctx.bezierCurveTo(-s*.26,-s*.4,-s*.3,-s*1.1,0,-s*1.28);ctx.fill();
 ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=12;ellipse(-s*.09,-s*1.02,s*.04,s*.07);ctx.fill();ellipse(s*.09,-s*1.02,s*.04,s*.07);ctx.fill();ctx.shadowBlur=0;
-}else if(enemy.kind==='IRON WRAITH'){
+}else if(e.kind==='IRON WRAITH'){
 ctx.fillStyle=flash?'#fff':'#3d4c5e';ctx.beginPath();ctx.moveTo(-s*.34,-s*.06);ctx.lineTo(-s*.3,-s*.78);ctx.quadraticCurveTo(0,-s*1.05,s*.3,-s*.78);ctx.lineTo(s*.34,-s*.06);ctx.quadraticCurveTo(0,s*.06,-s*.34,-s*.06);ctx.fill();
 ctx.strokeStyle='#8fb3cc';ctx.lineWidth=2;ctx.stroke();
 ctx.fillStyle='#141f2c';ellipse(0,-s*.8,s*.17,s*.2);ctx.fill();
@@ -260,13 +285,13 @@ ctx.strokeStyle=body;ctx.lineWidth=Math.max(3,s*.045);
 for(let i=0;i<5;i++){const ang=Math.PI*(.15+i*.18);ctx.beginPath();ctx.moveTo(Math.cos(ang)*s*.26,-s*.32-Math.sin(ang)*s*.24);ctx.lineTo(Math.cos(ang)*s*.42,-s*.32-Math.sin(ang)*s*.4);ctx.stroke()}
 ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=10;
 ellipse(0,-s*.38,s*.07,s*.09);ctx.fill();ellipse(-s*.16,-s*.3,s*.04,s*.05);ctx.fill();ellipse(s*.16,-s*.3,s*.04,s*.05);ctx.fill();ctx.shadowBlur=0}
-if(enemy.elite){ctx.fillStyle='#ffd47b';ctx.shadowColor='#ffd47b';ctx.shadowBlur=10;
+if(e.elite){ctx.fillStyle='#ffd47b';ctx.shadowColor='#ffd47b';ctx.shadowBlur=10;
 ctx.beginPath();ctx.moveTo(-s*.22,-s*1.12);ctx.lineTo(-s*.12,-s*1.3);ctx.lineTo(0,-s*1.14);ctx.lineTo(s*.12,-s*1.3);ctx.lineTo(s*.22,-s*1.12);ctx.quadraticCurveTo(0,-s*1.02,-s*.22,-s*1.12);ctx.fill();ctx.shadowBlur=0}
 ctx.restore();
 // mini HP bar
 const bw=s*.72,bx=a.x-bw/2,by=a.y-s*1.42;
 ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-1,by-1,bw+2,7);
-ctx.fillStyle='#ff7187';ctx.fillRect(bx,by,bw*Math.max(0,enemy.hp/enemy.maxHp),5)}
+ctx.fillStyle='#ff7187';ctx.fillRect(bx,by,bw*Math.max(0,e.hp/e.maxHp),5)}
 function drawEffects(now){const t=tileSize();
 effects=effects.filter(e=>now-e.t0<260);
 for(const e of effects){const a=project(e.x,e.y),k=(now-e.t0)/260;
@@ -290,7 +315,7 @@ if(p&&map.length){
 for(let y=0;y<7;y++)for(let x=0;x<9;x++)if(map[y][x]===0)drawFloorTile(x,y,now);
 const drawables=[];
 for(let y=0;y<7;y++)for(let x=0;x<9;x++)if(map[y][x]===1)drawables.push({y:y+1,fn:()=>drawWall(x,y)});
-if(enemy)drawables.push({y:enemyPos.y+.01,fn:()=>drawEnemy(now)});
+for(const e of enemies)drawables.push({y:e.y+.01,fn:()=>drawEnemy(e,now)});
 drawables.push({y:playerPos.y,fn:()=>drawPlayer(now)});
 drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
 drawEffects(now);
@@ -309,57 +334,108 @@ const x=((hx*viewW+now*.008*(i%3+1))%(viewW+20))-10;
 const y=((hy*viewH-now*.012*(i%4+1))%(viewH+20)+viewH+20)%(viewH+20)-10;
 ctx.globalAlpha=.12+.25*Math.abs(Math.sin(now/900+i));ellipse(x,y,1.6,1.1);ctx.fill()}
 ctx.globalAlpha=1;ctx.restore()}
-function render(){if(!p)return;
+function nearestEnemy(){let best=null,bd=1e9;
+for(const e of enemies){const d=Math.hypot(e.x-playerPos.x,e.y-playerPos.y);if(d<bd){bd=d;best=e}}
+return{enemy:best,dist:bd}}
+function renderHud(){if(!p)return;
 $('hp').textContent=p.hp+'/'+p.maxHp;$('atk').textContent=p.atk;$('floor').textContent=p.floor;$('shards').textContent=p.shards;
+$('level').textContent=level;$('xpBar').style.width=Math.min(100,xp/xpNeed*100)+'%';
 const ratio=Math.max(0,p.hp/p.maxHp);$('hpBar').style.width=(ratio*100)+'%';
 $('hpBarWrap').classList.toggle('low',ratio<=.3);
-$('floorLabel').textContent='SECTOR '+String(p.floor).padStart(2,'0')+' / ROOM '+room;
-$('skillCount').textContent='（'+p.skills.length+' SKILLS）';
+$('floorLabel').textContent='SECTOR '+String(p.floor).padStart(2,'0')+' / 討伐 '+floorKills+'/'+quota;
+$('skillCount').textContent='（Lv'+level+'・'+p.skills.length+' SKILLS）';
 $('build').innerHTML=p.skills.length?p.skills.map(s=>'<span class="skilltag">'+s.name+'</span>').join(''):'<span class="empty">スキル未獲得</span>';
-if(enemy){$('enemyName').textContent=enemy.name;$('enemyState').textContent=enemy.elite?'ELITE':'HOSTILE';
-$('enemyBar').style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
-$('enemyDesc').textContent=enemy.desc+' HP '+enemy.hp+'/'+enemy.maxHp;
-$('attackBtn').disabled=false;$('exploreBtn').disabled=true}
+const{enemy:near}=nearestEnemy();
+if(near){$('enemyName').textContent=near.name+(enemies.length>1?' 他'+(enemies.length-1)+'体':'');
+$('enemyState').textContent=near.elite?'ELITE':'HOSTILE';
+$('enemyBar').style.width=Math.max(0,near.hp/near.maxHp*100)+'%';
+$('enemyDesc').textContent=near.desc+' HP '+near.hp+'/'+near.maxHp}
 else{$('enemyName').textContent='反応なし';$('enemyState').textContent='CLEAR';$('enemyBar').style.width='0';
-$('enemyDesc').textContent='周囲に敵性反応はありません。次の部屋へ進めます。';
-$('attackBtn').disabled=true;$('exploreBtn').disabled=false}
-$('restBtn').disabled=p.usedRest||p.hp===p.maxHp||!!enemy;
-draw()}
-function placeEnemy(){const dirs=[[1,0],[-1,0],[0,1],[0,-1]].sort((a,b)=>
-(b[0]*Math.cos(facing)+b[1]*Math.sin(facing))-(a[0]*Math.cos(facing)+a[1]*Math.sin(facing)));
-for(const[dx,dy]of dirs){const tx=Math.floor(playerPos.x)+dx,ty=Math.floor(playerPos.y)+dy;
-if(map[ty]?.[tx]===0){enemyPos={x:tx+.5,y:ty+.5};facing=Math.atan2(enemyPos.y-playerPos.y,enemyPos.x-playerPos.x);return}}
-enemyPos={x:playerPos.x+1,y:playerPos.y}}
-function encounter(){if(enemy)return;resetJoy();keys.clear();
-room++;turn++;
-if(room%4===0){p.floor++;map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';camSnap=true;log('階層が変化した。SECTOR '+p.floor,'good')}
+$('enemyDesc').textContent='周囲に敵性反応はありません。'}
+$('restBtn').disabled=p.usedRest||p.hp===p.maxHp}
+function render(){renderHud();draw()}
+const enemySpeed={'CAVE CRAWLER':1.3,'HOLLOW STALKER':1.08,'IRON WRAITH':.82,'ABYSSAL MITE':1.18};
+function spawnEnemy(manual){if(!p||p.hp<=0)return;
+const cap=Math.min(8,3+p.floor);
+if(!manual&&enemies.length>=cap)return;
+let sx=7.5,sy=5.5;
+for(let i=0;i<24;i++){const tx=1+Math.floor(Math.random()*7),ty=1+Math.floor(Math.random()*5);
+if(map[ty][tx]===0&&Math.hypot(tx+.5-playerPos.x,ty+.5-playerPos.y)>=3){sx=tx+.5;sy=ty+.5;break}}
 const base=enemyTypes[Math.floor(Math.random()*enemyTypes.length)],scale=1+(p.floor-1)*.28;
-enemy={...base,kind:base.name,maxHp:Math.round(base.hp*scale),hp:Math.round(base.hp*scale),atk:Math.round(base.atk*scale),shard:base.shard,elite:!!base.elite};
-if(Math.random()<.12){enemy={...enemy,name:'ELDER '+enemy.name,elite:true,maxHp:Math.round(enemy.maxHp*1.4),hp:Math.round(enemy.maxHp*1.4),atk:enemy.atk+2,shard:enemy.shard+2}}
-placeEnemy();$('exploreBtn').disabled=true;log(enemy.name+' が出現した。','bad');render()}
-function killEnemy(){const dead=enemy;enemy=null;p.kills++;
-p.shards+=dead.shard+p.shardBonus+p.onKillShards;
+const e={...base,kind:base.name,x:sx,y:sy,maxHp:Math.round(base.hp*scale),hp:Math.round(base.hp*scale),
+atk:Math.round(base.atk*scale),shard:base.shard,elite:!!base.elite,speed:enemySpeed[base.name]||1,
+spawnAt:performance.now(),flashAt:-9999,nextHitAt:0,phase:Math.random()*6.28};
+if(Math.random()<.12){e.name='ELDER '+e.name;e.elite=true;e.maxHp=Math.round(e.maxHp*1.4);e.hp=e.maxHp;e.atk+=2;e.shard+=2;e.speed*=.92}
+enemies.push(e);
+if(manual)log(e.name+' を呼び寄せた。','bad');
+renderHud()}
+function descend(){p.floor++;map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';camSnap=true;
+enemies=[];floorKills=0;quota=6+(p.floor-1)*3;p.usedRest=false;spawnTimer=2.2;
+p.hp=Math.min(p.maxHp,p.hp+4);
+log('討伐ノルマ達成。SECTOR '+p.floor+' へ降下した。','good');
+floats.push({text:'SECTOR '+p.floor,x:playerPos.x,y:playerPos.y,t0:performance.now(),color:'#72e7ef'});
+spawnEnemy();spawnEnemy()}
+function killEnemy(e){enemies=enemies.filter(x=>x!==e);p.kills++;floorKills++;
+const gain=e.shard+p.shardBonus+p.onKillShards;p.shards+=gain;
 p.hp=Math.min(p.maxHp,p.hp+p.onKillHeal);
-floats.push({text:'+◆'+(dead.shard+p.shardBonus+p.onKillShards),x:enemyPos.x,y:enemyPos.y,t0:performance.now(),color:'#ffd47b'});
-log(dead.name+' を撃破。シャードを獲得。','good');render();offerSkill()}
-function attack(){if(!enemy||awaitingSkill)return;
-let damage=p.atk+(enemy.elite?p.eliteBonus:0);
-if(p.echo&&Math.random()<.25){damage+=4;log('残響連鎖！追加ダメージ +4','good')}
-enemy.hp-=damage;enemyFlashAt=performance.now();
-effects.push({x:enemyPos.x,y:enemyPos.y,dir:facing,t0:performance.now()});
-floats.push({text:'-'+damage,x:enemyPos.x,y:enemyPos.y,t0:performance.now(),color:'#dffcff'});
-log('攻撃！ '+damage+' ダメージを与えた。','good');
-if(enemy.hp<=0){killEnemy();return}
-const incoming=Math.max(1,enemy.atk-p.armor);p.hp-=incoming;hurtAt=performance.now();shake=7;
-floats.push({text:'-'+incoming,x:playerPos.x,y:playerPos.y,t0:performance.now(),color:'#ff9aa9'});
-log(enemy.name+' の反撃。'+incoming+' ダメージを受けた。','bad');
-if(p.thorns){enemy.hp-=p.thorns;enemyFlashAt=performance.now();
-floats.push({text:'-'+p.thorns,x:enemyPos.x,y:enemyPos.y,t0:performance.now(),color:'#a2f5cf'});
-log('反撃機構が '+p.thorns+' ダメージを返した。','good');
-if(enemy.hp<=0){killEnemy();return}}
+xp+=e.elite?2:1;
+floats.push({text:'+◆'+gain,x:e.x,y:e.y,t0:performance.now(),color:'#ffd47b'});
+log(e.name+' を撃破。','good');
+if(floorKills>=quota)descend();
+if(xp>=xpNeed&&p.hp>0){xp-=xpNeed;level++;xpNeed+=2;log('レベルアップ！ Lv'+level,'good');offerSkill()}
+renderHud()}
+function playerAttack(){const now=performance.now();
+if(!p||p.hp<=0||awaitingSkill||now<nextAttackAt)return;
+if(!$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.contains('hidden'))return;
+nextAttackAt=now+380;
+const{enemy:near,dist}=nearestEnemy();
+if(near&&dist<=1.7)facing=Math.atan2(near.y-playerPos.y,near.x-playerPos.x);
+effects.push({x:playerPos.x+Math.cos(facing)*.75,y:playerPos.y+Math.sin(facing)*.75,dir:facing,t0:now});
+const echoHit=p.echo&&Math.random()<.25;
+if(echoHit)log('残響連鎖！追加ダメージ +4','good');
+const hits=enemies.filter(e=>{const d=Math.hypot(e.x-playerPos.x,e.y-playerPos.y);
+if(d>1.5)return false;if(d<.75)return true;
+let diff=Math.abs(Math.atan2(e.y-playerPos.y,e.x-playerPos.x)-facing);
+if(diff>Math.PI)diff=2*Math.PI-diff;return diff<=1.3});
+for(const e of hits){const damage=p.atk+(e.elite?p.eliteBonus:0)+(echoHit?4:0);
+e.hp-=damage;e.flashAt=now;
+floats.push({text:'-'+damage,x:e.x,y:e.y,t0:now,color:'#dffcff'});
+const kx=e.x+Math.cos(facing)*.45,ky=e.y+Math.sin(facing)*.45;
+if(canStand(kx,e.y))e.x=kx;if(canStand(e.x,ky))e.y=ky}
+for(const e of hits)if(e.hp<=0)killEnemy(e);
+renderHud()}
+function updateEnemies(dt){const now=performance.now();
+spawnTimer-=dt;
+if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(1.4,2.9-p.floor*.18)}
+for(const e of enemies){
+if(now-e.spawnAt<380)continue;
+const dx=playerPos.x-e.x,dy=playerPos.y-e.y,d=Math.hypot(dx,dy);
+if(d>0.62){const vx=dx/d*e.speed*dt,vy=dy/d*e.speed*dt;
+if(canStand(e.x+vx,e.y))e.x+=vx;
+if(canStand(e.x,e.y+vy))e.y+=vy}
+if(d<0.8&&now>=e.nextHitAt&&now>=iframesUntil&&p.hp>0){
+e.nextHitAt=now+1000;iframesUntil=now+800;
+const incoming=Math.max(1,e.atk-p.armor);p.hp-=incoming;hurtAt=now;shake=7;
+floats.push({text:'-'+incoming,x:playerPos.x,y:playerPos.y,t0:now,color:'#ff9aa9'});
+log(e.name+' の攻撃。'+incoming+' ダメージを受けた。','bad');
+const ang=Math.atan2(playerPos.y-e.y,playerPos.x-e.x);
+const kx=playerPos.x+Math.cos(ang)*.35,ky=playerPos.y+Math.sin(ang)*.35;
+if(canStand(kx,playerPos.y))playerPos.x=kx;
+if(canStand(playerPos.x,ky))playerPos.y=ky;
+if(p.thorns){e.hp-=p.thorns;e.flashAt=now;
+floats.push({text:'-'+p.thorns,x:e.x,y:e.y,t0:now,color:'#a2f5cf'});
+if(e.hp<=0)killEnemy(e)}
 if(p.hp<=0){p.hp=0;render();end(false);return}
-render()}
-function offerSkill(){awaitingSkill=true;
+renderHud()}}
+// separation so enemies do not stack into one sprite
+for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
+const a=enemies[i],b=enemies[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+if(d>0&&d<.55){const push=(.55-d)/2,ux=dx/d,uy=dy/d;
+if(canStand(a.x-ux*push,a.y))a.x-=ux*push;
+if(canStand(b.x+ux*push,b.y))b.x+=ux*push;
+if(canStand(a.x,a.y-uy*push))a.y-=uy*push;
+if(canStand(b.x,b.y+uy*push))b.y+=uy*push}}}
+function offerSkill(){awaitingSkill=true;attacking=false;
 const pool=skills.filter(s=>!p.skills.some(x=>x.id===s.id)),picked=[];
 while(picked.length<3&&pool.length){const i=Math.floor(Math.random()*pool.length);picked.push(pool.splice(i,1)[0])}
 for(const r of rewards){if(picked.length>=3)break;picked.push(r)}
@@ -370,12 +446,12 @@ b.onclick=()=>{s.apply(p);if(!s.id.startsWith('reward'))p.skills.push(s);awaitin
 $('skillOverlay').classList.add('hidden');log('スキル「'+s.name+'」を獲得した。','good');render()};
 $('choices').appendChild(b)});
 $('skillOverlay').classList.remove('hidden')}
-function rest(){if(!p||p.usedRest||enemy)return;
+function rest(){if(!p||p.usedRest||p.hp<=0)return;
 const amount=Math.max(2,8+p.healBonus-p.healPenalty),before=p.hp;
 p.hp=Math.min(p.maxHp,p.hp+amount);p.usedRest=true;
 floats.push({text:'+'+(p.hp-before),x:playerPos.x,y:playerPos.y,t0:performance.now(),color:'#a2f5cf'});
 log('休息。HP '+(p.hp-before)+' 回復した。','good');render()}
-function end(victory){resetJoy();keys.clear();
+function end(victory){resetJoy();keys.clear();attacking=false;
 $('endTitle').textContent=victory?'深層到達':'探索終了';
 $('endText').textContent='到達階層 '+p.floor+' / 討伐 '+p.kills+'体 / 獲得シャード '+p.shards+' / 獲得スキル '+p.skills.length+'個。'+(victory?'この領域を踏破した。':'探索者は深層で力尽きた。');
 $('endOverlay').classList.remove('hidden');
@@ -383,7 +459,7 @@ $('exploreBtn').disabled=true;$('attackBtn').disabled=true;
 log('探索終了。今回のビルドは失われた。')}
 function canStand(x,y){const r=.27;return[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]].every(([cx,cy])=>map[Math.floor(cy)]?.[Math.floor(cx)]===0)}
 function stepMovement(dt){moving=false;
-if(!p||enemy||awaitingSkill||p.hp<=0)return;
+if(!p||awaitingSkill||p.hp<=0)return;
 if(!$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.contains('hidden'))return;
 let vx=joy.x,vy=joy.y;
 if(keys.size){vx=(keys.has('right')?1:0)-(keys.has('left')?1:0);vy=(keys.has('down')?1:0)-(keys.has('up')?1:0);
@@ -393,14 +469,16 @@ moving=true;walkPhase+=dt*11*Math.min(1,mag);facing=Math.atan2(vy,vx);
 const speed=2.7*Math.min(1,mag),nx=playerPos.x+vx*speed*dt,ny=playerPos.y+vy*speed*dt;
 if(canStand(nx,playerPos.y))playerPos.x=nx;
 if(canStand(playerPos.x,ny))playerPos.y=ny;
-const tx=Math.floor(playerPos.x),ty=Math.floor(playerPos.y),tile=tx+','+ty;
-if(tile!==lastTile){lastTile=tile;if(tx===7&&ty===5)encounter();else if(Math.random()<.23)encounter()}}
+lastTile=Math.floor(playerPos.x)+','+Math.floor(playerPos.y)}
 function updateCamera(dt){const t=tileSize();
 const tx=playerPos.x*t-viewW/2,ty=playerPos.y*t*0.62-viewH*0.46;
 if(camSnap){cam.x=tx;cam.y=ty;camSnap=false;return}
 const k=Math.min(1,dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
 function loop(ts){const dt=Math.min(.05,(ts-lastFrame)/1000);lastFrame=ts;
-stepMovement(dt);if(p)updateCamera(dt);draw();requestAnimationFrame(loop)}
+const active=p&&p.hp>0&&!awaitingSkill&&$('startOverlay').classList.contains('hidden')&&$('endOverlay').classList.contains('hidden');
+if(active){stepMovement(dt);updateEnemies(dt);if(attacking)playerAttack()}
+if(p){updateCamera(dt);renderHud()}
+draw();requestAnimationFrame(loop)}
 const joyEl=$('joystick'),joyKnob=$('joyKnob');let joyPointer=null;
 function resetJoy(){joy={x:0,y:0};joyPointer=null;joyKnob.style.transform='';joyEl.classList.remove('active')}
 function updateJoy(e){const r=joyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width/2-24,len=Math.hypot(dx,dy),clamped=Math.min(len,max),ang=Math.atan2(dy,dx);
@@ -411,14 +489,29 @@ joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e
 joyEl.addEventListener('pointerup',e=>{if(e.pointerId===joyPointer)resetJoy()});
 joyEl.addEventListener('pointercancel',resetJoy);
 joyEl.addEventListener('contextmenu',e=>e.preventDefault());
-$('startBtn').onclick=start;$('againBtn').onclick=start;
-$('exploreBtn').onclick=encounter;$('attackBtn').onclick=attack;$('restBtn').onclick=rest;
+function tryLandscape(){try{
+if(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches){
+const el=document.documentElement;
+if(el&&typeof el.requestFullscreen==='function'){const r=el.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}
+if(typeof screen!=='undefined'&&screen.orientation&&typeof screen.orientation.lock==='function'){
+const r=screen.orientation.lock('landscape');if(r&&r.catch)r.catch(()=>{})}}
+}catch(_){}}
+$('startBtn').onclick=()=>{tryLandscape();start()};
+$('againBtn').onclick=start;
+$('exploreBtn').onclick=()=>spawnEnemy(true);
+$('restBtn').onclick=rest;
+const atkBtn=$('attackBtn');
+atkBtn.addEventListener('pointerdown',e=>{e.preventDefault();attacking=true;playerAttack()});
+for(const t of['pointerup','pointerleave','pointercancel'])atkBtn.addEventListener(t,()=>attacking=false);
+atkBtn.addEventListener('contextmenu',e=>e.preventDefault());
+$('rotateOk').onclick=()=>document.body.classList.add('portrait-ok');
 const keyDirs={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
 addEventListener('keydown',e=>{if(!$('skillOverlay').classList.contains('hidden'))return;
 const k=keyDirs[e.key.toLowerCase()];if(k){e.preventDefault();keys.add(k)}
-if(e.key===' '&&enemy&&!e.repeat){e.preventDefault();attack()}});
-addEventListener('keyup',e=>{const k=keyDirs[e.key.toLowerCase()];if(k)keys.delete(k)});
-addEventListener('blur',()=>{keys.clear();resetJoy()});
+if(e.key===' '){e.preventDefault();if(!e.repeat){attacking=true;playerAttack()}}});
+addEventListener('keyup',e=>{const k=keyDirs[e.key.toLowerCase()];if(k)keys.delete(k);
+if(e.key===' ')attacking=false});
+addEventListener('blur',()=>{keys.clear();resetJoy();attacking=false});
 requestAnimationFrame(loop);
 })();
 </script>
