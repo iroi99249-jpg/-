@@ -113,6 +113,73 @@ body:not(.portrait-ok) #rotateOverlay{display:flex}
 .choices{grid-template-columns:1fr}
 .choice{min-height:0}
 }
+/* ---- Genshin-style HUD ---- */
+#bottomHud{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
+z-index:3;width:min(430px,52vw);text-align:center;pointer-events:none}
+#charNameHud{font-weight:900;font-size:15px;color:#fff;text-shadow:0 1px 5px #0009;letter-spacing:.08em}
+#bottomHp{height:9px;border-radius:6px;background:rgba(20,30,40,.55);border:1px solid rgba(255,255,255,.65);
+overflow:hidden;margin-top:4px;box-shadow:0 4px 14px #0006}
+#bottomHpFill{height:100%;width:100%;background:linear-gradient(90deg,#8ee06a,#c6f29a);transition:width .25s}
+#bottomHpText{font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 4px #0009;margin-top:2px}
+#stamWheel{position:fixed;left:calc(50% + 92px);bottom:calc(74px + env(safe-area-inset-bottom));z-index:3;
+width:44px;height:44px;border-radius:50%;pointer-events:none;
+background:conic-gradient(#ffd47b 360deg,rgba(255,255,255,.25) 0);
+-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);
+filter:drop-shadow(0 2px 5px #0008)}
+#statusHud{left:calc(14px + env(safe-area-inset-left));width:min(232px,42vw)}
+.portrait .key{position:absolute;top:-4px;left:-4px;width:19px;height:19px;border-radius:50%;
+background:rgba(24,36,48,.85);border:1.5px solid #f3e9d2;color:#f3e9d2;font-size:11px;line-height:17px}
+.portrait .elem{position:absolute;bottom:-3px;right:-3px;width:22px;height:22px;border-radius:50%;
+background:rgba(24,36,48,.85);border:1.5px solid #f3e9d2;font-size:12px;line-height:20px}
+#startOverlay{background:linear-gradient(180deg,#f7f3e8 0%,#eef2f5 55%,#dfe9ee 100%);padding:0}
+#startOverlay .modal{background:transparent;border:0;box-shadow:none;text-align:center;max-height:none;overflow:visible}
+#startOverlay .kicker{color:#b39b5e;letter-spacing:.5em}
+#startOverlay h2{font-size:clamp(40px,9vw,72px);color:#3d4a56;letter-spacing:.14em;margin:10px 0 2px;
+font-family:Georgia,"Hiragino Mincho ProN",serif;font-weight:600}
+#startOverlay p{color:#6b7a86;max-width:620px;margin:8px auto}
+#startOverlay .bigbtn{width:min(340px,80vw);margin:26px auto 6px;border-radius:999px;
+background:transparent;border:1.5px solid #b39b5e;color:#8a7440;letter-spacing:.3em}
+#startOverlay .bigbtn:hover{background:rgba(211,188,142,.18)}
+#doorArch{width:min(300px,62vw);height:150px;margin:0 auto;border:2px solid rgba(179,155,94,.55);
+border-bottom:0;border-radius:160px 160px 0 0;position:relative}
+#doorArch::after{content:"✦";position:absolute;left:50%;top:16px;transform:translateX(-50%);
+color:#b39b5e;font-size:26px}
+#menuOverlay .modal{width:min(760px,96vw)}
+.menutabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.menutab{border:1px solid rgba(211,188,142,.5);background:rgba(243,233,210,.07);color:#f3e9d2;
+border-radius:999px;padding:9px 18px;font-weight:900;cursor:pointer;font-family:inherit}
+.menutab.active{background:#f3e9d2;color:#3a2f1a}
+.chargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}
+.charcard{border:1px solid rgba(211,188,142,.4);border-radius:16px;padding:14px;cursor:pointer;
+background:rgba(243,233,210,.06);color:#eef6fb;text-align:left;font-family:inherit}
+.charcard.inparty{border-color:#ffd47b;background:rgba(255,212,123,.13)}
+.charcard.locked{opacity:.45}
+.charcard .face{font-size:34px}
+.charcard b{display:block;font-size:16px;margin:5px 0 2px}
+.charcard small{color:#c6d8e2;line-height:1.6;display:block}
+.stars{color:#ffd47b;letter-spacing:.12em}
+.wishrow{display:flex;gap:11px;flex-wrap:wrap;margin-top:14px}
+.wishbtn{flex:1;min-width:180px;border:0;border-radius:16px;padding:16px;cursor:pointer;
+background:linear-gradient(135deg,#7a5fd0,#c77dff);color:#fff;font-weight:900;font-size:16px;font-family:inherit;
+box-shadow:0 12px 30px rgba(122,95,208,.45)}
+.wishbtn:disabled{opacity:.45}
+#wishResults{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
+.wishcard{border-radius:14px;padding:14px 8px;text-align:center;color:#fff;font-weight:900;
+animation:wishpop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wishpop{from{transform:scale(.4) rotateY(90deg);opacity:0}to{transform:scale(1);opacity:1}}
+.wishcard.r5{background:linear-gradient(160deg,#d8a93c,#f6d47c);color:#4a3608;box-shadow:0 0 26px #ffd47baa}
+.wishcard.r4{background:linear-gradient(160deg,#7a5fd0,#b18cff)}
+.wishcard.r3{background:linear-gradient(160deg,#4a7ab8,#7fb0dd)}
+.wishcard .face{font-size:32px;display:block}
+#bigMap{width:100%;border-radius:16px;border:1px solid rgba(211,188,142,.5)}
+@media(orientation:portrait) and (max-width:820px){
+#bottomHud{width:58vw;bottom:calc(196px + env(safe-area-inset-bottom))}
+#stamWheel{left:calc(50% + 64px);bottom:calc(248px + env(safe-area-inset-bottom))}
+}
+@media(max-height:500px){
+#bottomHud{bottom:calc(8px + env(safe-area-inset-bottom))}
+#stamWheel{bottom:calc(56px + env(safe-area-inset-bottom));width:36px;height:36px}
+}
 /* ---- UI polish: parchment & ink ---- */
 :root{--ink:rgba(24,36,48,.62);--parch:#f3e9d2;--gold2:#d3bc8e}
 .panel{background:var(--ink);border:1px solid rgba(211,188,142,.45);border-radius:16px;
@@ -222,6 +289,7 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
   <div id="enemyDesc">敵影なし。草原を探索しよう。</div>
 </div>
 <div id="menuIcons">
+  <button class="iconbtn" id="menuBtn" title="メニュー">☰</button>
   <button class="iconbtn" id="photoBtn" title="写真モード">📷</button>
   <button class="iconbtn" id="timeBtn" title="昼夜切替">🌙</button>
   <button class="iconbtn" id="villageBtn" title="村へ戻る">🏠</button>
@@ -234,6 +302,12 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
   <div id="dialogText"></div>
   <div id="dialogBtns"></div>
 </div>
+<div id="bottomHud">
+  <div id="charNameHud">アカネ Lv1</div>
+  <div id="bottomHp"><div id="bottomHpFill"></div></div>
+  <div id="bottomHpText">30 / 30</div>
+</div>
+<div id="stamWheel"></div>
 <div id="banner"></div>
 <div id="comboHud"></div>
 <div class="hud" id="logHud"></div>
@@ -256,11 +330,13 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 
 <div class="overlay" id="startOverlay">
   <div class="modal">
-    <div class="kicker">UNDERCORE // OPEN WORLD</div>
-    <h2>風の草原へ</h2>
+    <div id="doorArch"></div>
+    <div class="kicker">UNDERCORE</div>
+    <h2>風の草原</h2>
     <p>広い草原を自由に走り回る3D探索。炎・水・雷の3人を切り替えて元素反応を起こそう。宝箱やワープポイントも探してみて。討伐ノルマ達成で次のセクターへ。</p>
     <p>やることは自由。村でクエストや買い物、採取して料理、池で釣り、宝箱探し、写真モードまで。操作：左ジョイスティック移動／画面ドラッグでカメラ／攻撃長押し／元素スキル・爆発／ジャンプ長押しで滑空／右アイコンで交代／近づくと出るボタンで話す・釣る・料理（PCはWASD、Space攻撃、Eスキル、Q爆発、Fジャンプ、R調べる、1〜3交代）。<b>横画面推奨</b>です。</p>
-    <button class="bigbtn" id="startBtn">探索を開始する</button>
+    <button class="bigbtn" id="startBtn">タップして開始</button>
+    <p style="font-size:11px;letter-spacing:.2em">Ver 4.0　UID 800000001</p>
   </div>
 </div>
 
@@ -289,6 +365,17 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
     <p id="shopShards">所持シャード ◆0</p>
     <div id="shopItems"></div>
     <button class="bigbtn" id="shopClose">閉じる</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="menuOverlay">
+  <div class="modal">
+    <div class="kicker">UNDERCORE MENU</div>
+    <h2 id="menuTitle">メニュー</h2>
+    <p id="menuMeta"></p>
+    <div class="menutabs" id="menuTabs"></div>
+    <div id="menuBody"></div>
+    <button class="bigbtn" id="menuClose">閉じる</button>
   </div>
 </div>
 
@@ -356,7 +443,8 @@ const enemyTypes=[
 {kind:'CAVE CRAWLER',desc:'草むらを這う高速の捕食者。',hp:9,atk:3,shard:3,speed:3.0},
 {kind:'HOLLOW STALKER',desc:'溜めてから一気に突進してくる影。',hp:12,atk:4,shard:4,speed:2.4},
 {kind:'IRON WRAITH',desc:'吹き飛ばない重装甲の亡霊。',hp:20,atk:5,shard:6,speed:2.0},
-{kind:'ABYSSAL MITE',desc:'深層から這い出した異形。',hp:11,atk:3,shard:4,speed:2.6}
+{kind:'ABYSSAL MITE',desc:'深層から這い出した異形。',hp:11,atk:3,shard:4,speed:2.6},
+{kind:'SLIME',desc:'ぷにぷに跳ねる元素スライム。同元素は効かない。',hp:10,atk:2,shard:3,speed:2.2}
 ];
 
 // ---------- three setup ----------
@@ -610,6 +698,19 @@ new THREE.MeshStandardMaterial({color:0xd7e6f5,flatShading:true,metalness:.7,rou
 sword.position.set(.78,1.05,.15);sword.rotation.z=.5;g.add(sword);
 const shield=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.09,8),armor);
 shield.position.set(-.72,1.1,.2);shield.rotation.z=Math.PI/2;shield.rotation.y=.4;g.add(shield);
+}else if(kind==='SLIME'){
+const body=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),
+new THREE.MeshStandardMaterial({color:0x9fd8e8,transparent:true,opacity:.88,flatShading:true,roughness:.25}));
+body.scale.y=.82;body.position.y=.52;g.add(body);g.userData.slimeBody=body;
+for(const sx of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),
+new THREE.MeshBasicMaterial({color:0x22384a}));
+e.position.set(sx*.2,.62,.54);g.add(e)}
+const mouth=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,5,10,Math.PI),
+new THREE.MeshBasicMaterial({color:0x22384a}));
+mouth.position.set(0,.42,.56);mouth.rotation.z=Math.PI;g.add(mouth);
+const sprout=new THREE.Mesh(new THREE.ConeGeometry(.12,.4,5),
+new THREE.MeshStandardMaterial({color:0x4fc46a,flatShading:true}));
+sprout.position.y=1.12;g.add(sprout);
 }else{ // ABYSSAL MITE
 const body=new THREE.Mesh(new THREE.SphereGeometry(.58,11,9),
 new THREE.MeshStandardMaterial({color:0x7a3b5e,flatShading:true,roughness:.8}));
@@ -625,7 +726,7 @@ mouth.position.set(0,.42,.52);mouth.rotation.z=Math.PI;g.add(mouth);
 }
 if(elite){
 const crown=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,.24,6),MAT.gold);
-crown.position.y=kind==='CAVE CRAWLER'||kind==='ABYSSAL MITE'?1.35:2.55;g.add(crown);
+crown.position.y=(kind==='CAVE CRAWLER'||kind==='ABYSSAL MITE'||kind==='SLIME')?1.35:2.55;g.add(crown);
 g.scale.setScalar(1.32);
 }
 // hp bar (billboarded in loop)
@@ -635,7 +736,7 @@ new THREE.MeshBasicMaterial({color:0x101820,transparent:true,opacity:.72,depthTe
 const fg=new THREE.Mesh(new THREE.PlaneGeometry(1,.09),
 new THREE.MeshBasicMaterial({color:0xff7187,depthTest:false}));
 fg.position.z=.01;bar.add(bg,fg);
-bar.position.y=kind==='CAVE CRAWLER'||kind==='ABYSSAL MITE'?1.55:2.75;
+bar.position.y=(kind==='CAVE CRAWLER'||kind==='ABYSSAL MITE'||kind==='SLIME')?1.55:2.75;
 bar.renderOrder=10;bg.renderOrder=10;fg.renderOrder=11;
 g.add(bar);
 shadowed(g);bg.castShadow=false;fg.castShadow=false;
@@ -654,14 +755,43 @@ const ELEMENTS={
 fire:{name:'炎',color:'#ff8a4d',hex:0xff8a4d,icon:'🔥'},
 water:{name:'水',color:'#4db8ff',hex:0x4db8ff,icon:'💧'},
 electro:{name:'雷',color:'#c77dff',hex:0xc77dff,icon:'⚡'},
-ice:{name:'氷',color:'#a8ecff',hex:0xa8ecff,icon:'❄'}};
-const chars=[
-{name:'アカネ',element:'fire',hp:30,atkBonus:1,palette:{cloak:0xc74a3a,cloakDark:0x8c2f24,scarf:0xffd47b,gem:0xff8a4d}},
-{name:'ミズキ',element:'water',hp:30,atkBonus:0,palette:{cloak:0x2e6fbf,cloakDark:0x1d4a86,scarf:0xaef7ff,gem:0x4db8ff}},
-{name:'ライカ',element:'electro',hp:30,atkBonus:0,palette:{cloak:0x6d4aa8,cloakDark:0x472f73,scarf:0xffb7d5,gem:0xc77dff}}];
+ice:{name:'氷',color:'#a8ecff',hex:0xa8ecff,icon:'❄'},
+wind:{name:'風',color:'#5fe8c0',hex:0x5fe8c0,icon:'🍃'},
+geo:{name:'岩',color:'#e8c05f',hex:0xe8c05f,icon:'🪨'},
+dendro:{name:'草',color:'#8ee06a',hex:0x8ee06a,icon:'🌿'}};
+const roster=[
+{id:'akane',name:'アカネ',element:'fire',rarity:4,face:'🔥',owned:true,lv:1,constellation:0,hp:30,atkBonus:1,palette:{cloak:0xc74a3a,cloakDark:0x8c2f24,scarf:0xffd47b,gem:0xff8a4d}},
+{id:'mizuki',name:'ミズキ',element:'water',rarity:4,face:'💧',owned:true,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x2e6fbf,cloakDark:0x1d4a86,scarf:0xaef7ff,gem:0x4db8ff}},
+{id:'raika',name:'ライカ',element:'electro',rarity:4,face:'⚡',owned:true,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x6d4aa8,cloakDark:0x472f73,scarf:0xffb7d5,gem:0xc77dff}},
+{id:'yukino',name:'ユキノ',element:'ice',rarity:5,face:'❄️',owned:false,lv:1,constellation:0,hp:30,atkBonus:2,palette:{cloak:0x9fd0e8,cloakDark:0x5e93b8,scarf:0xffffff,gem:0xa8ecff}},
+{id:'sora',name:'ソラ',element:'wind',rarity:4,face:'🍃',owned:false,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x3aa88a,cloakDark:0x256e59,scarf:0xd8fff2,gem:0x5fe8c0}},
+{id:'iwao',name:'イワオ',element:'geo',rarity:4,face:'🪨',owned:false,lv:1,constellation:0,hp:30,atkBonus:1,palette:{cloak:0xb8862e,cloakDark:0x7d5a1c,scarf:0xf3e9d2,gem:0xe8c05f}},
+{id:'hana',name:'ハナ',element:'dendro',rarity:4,face:'🌿',owned:false,lv:1,constellation:0,hp:30,atkBonus:0,palette:{cloak:0x5da24e,cloakDark:0x3d7034,scarf:0xffb7d5,gem:0x8ee06a}},
+{id:'hikari',name:'ヒカリ',element:'electro',rarity:5,face:'🌟',owned:false,lv:1,constellation:0,hp:30,atkBonus:2,palette:{cloak:0x8a5fd0,cloakDark:0x5e3d99,scarf:0xffe9a8,gem:0xc77dff}}];
+let partyIds=['akane','mizuki','raika'];
+let chars=partyIds.map(id=>roster.find(c=>c.id===id));
 let activeChar=0,switchReadyAt=0;
-const players=chars.map(c=>{const b=buildPlayer(c.palette);b.group.visible=false;scene.add(b.group);return b});
+for(const c of roster){c.built=buildPlayer(c.palette);c.built.group.visible=false;scene.add(c.built.group)}
+let players=chars.map(c=>c.built);
 let player=players[0];player.group.visible=true;
+let fate=10,pity=0,oculi=0,staminaMax=100,shield=0;
+// account persistence
+try{const save=JSON.parse(localStorage.getItem('undercore-account')||'null');
+if(save){fate=save.fate??10;pity=save.pity||0;oculi=save.oculi||0;
+staminaMax=100+Math.floor(oculi/3)*10;
+for(const c of roster){const s=save.roster&&save.roster[c.id];
+if(s){c.owned=!!s.owned;c.lv=s.lv||1;c.constellation=s.constellation||0}}
+if(Array.isArray(save.partyIds)&&save.partyIds.length)
+partyIds=save.partyIds.filter(id=>{const c=roster.find(r=>r.id===id);return c&&c.owned}).slice(0,4);
+if(!partyIds.length)partyIds=['akane'];
+chars=partyIds.map(id=>roster.find(c=>c.id===id));
+players=chars.map(c=>c.built);
+roster.forEach(c=>c.built.group.visible=false);
+player=players[0];player.group.visible=true;
+}}catch(_){}
+function saveAccount(){try{localStorage.setItem('undercore-account',JSON.stringify({
+fate,pity,oculi,partyIds,
+roster:Object.fromEntries(roster.map(c=>[c.id,{owned:c.owned,lv:c.lv,constellation:c.constellation}]))}))}catch(_){}}
 function curChar(){return chars[activeChar]}
 let stamina=100,stamRegenAt=0,burstEnergy=0,skillReadyAt=0,timeScale=1,slowUntil=0;
 let playerY=0,vy=0,jumpHeld=false,gliding=false;
@@ -690,6 +820,9 @@ $('build').textContent=(curChar().name+'（'+ELEMENTS[curChar().element].name+'�
 $('stamFill').style.width=clamp(stamina,0,100)+'%';
 $('burstFill').style.width=clamp(burstEnergy,0,100)+'%';
 $('burstBtn').classList.toggle('ready',burstEnergy>=100);
+$('charNameHud').textContent=curChar().name+' Lv'+curChar().lv+'　'+ELEMENTS[curChar().element].icon;
+$('bottomHpFill').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
+$('bottomHpText').textContent=Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp+(shield>0?'　🛡'+shield:'');
 $('objective').textContent=questText()+'　｜　討伐 '+floorKills+'/'+quota+'　🌿'+herbs+' 🐟'+fish;
 renderParty();
 $('restBtn').disabled=p.usedRest||p.hp>=p.maxHp;
@@ -758,7 +891,7 @@ const e={kind:base.kind,name:(elite?'★ ':'')+base.kind,desc:base.desc,elite,
 hp:Math.round(base.hp*scale*(elite?2.1:1)),atk:base.atk+Math.floor((p.floor-1)/2)+(elite?2:0),
 shard:base.shard+(elite?5:0),speed:base.speed*rand(.92,1.08)*(elite?.92:1),
 x,z,phase:rand(0,6.28),flashAt:0,hitAt:0,state:'chase',stateUntil:0,nextLungeAt:0,orbHitAt:0,spawnAt:performance.now(),
-element:['fire','water','electro','ice',null,null][Math.floor(Math.random()*6)],
+element:base.kind==='SLIME'?['fire','water','electro','ice'][Math.floor(Math.random()*4)]:['fire','water','electro','ice',null,null][Math.floor(Math.random()*6)],
 status:null,statusUntil:0,stunUntil:0};
 e.maxHp=e.hp;
 const built=buildEnemyMesh(e.kind,elite);
@@ -769,6 +902,8 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.06,5,22),
 new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
 ring.rotation.x=Math.PI/2;ring.position.y=.14;ring.visible=false;
 e.mesh.add(ring);e.statusRing=ring;
+if(e.kind==='SLIME'&&e.mesh.userData.slimeBody)
+e.mesh.userData.slimeBody.material.color.set(ELEMENTS[e.element].hex);
 scene.add(e.mesh);enemies.push(e);
 burst(x,groundH(x,z)+.6,z,elite?0xffd47b:0xff8fa3,12,2.4);
 if(manual)log(e.name+' が現れた。','bad');
@@ -789,6 +924,12 @@ burst(e.x,gy+1,e.z,e.elite?0xffd47b:0xff8fa3,e.elite?36:20,e.elite?4.6:3.4);
 shake=Math.max(shake,e.elite?.5:.22);sfx.kill();
 if(combo>0&&combo%5===0){p.shards+=2;addFloat(combo+' COMBO +◆2',playerPos.x,groundH(playerPos.x,playerPos.z)+2.6,playerPos.z,'#ffd47b');showBanner(combo+' COMBO')}
 log(e.name+' を撃破。','good');questProgress('kill');
+if(DOMAIN.active){DOMAIN.kills++;
+if(DOMAIN.kills>=DOMAIN.target){DOMAIN.active=false;
+p.shards+=40;fate+=3;saveAccount();
+showBanner('秘境クリア！ ◆+40 ✦+3');sfx.level();
+burst(playerPos.x,groundH(playerPos.x,playerPos.z)+2,playerPos.z,0xc77dff,50,5)}
+else toast('秘境：'+DOMAIN.kills+'/'+DOMAIN.target)}
 if(!waveSpawned&&floorKills>=Math.ceil(quota/2)){waveSpawned=true;showBanner('増援接近');
 log('増援が接近している。','bad');spawnEnemy(true);spawnEnemy(true);spawnEnemy(true)}
 if(floorKills>=quota)descend();
@@ -809,7 +950,12 @@ const table={
 'electro+water':['感電！',1.2],'water+electro':['感電！',1.2],
 'electro+ice':['超電導！',1.2],'ice+electro':['超電導！',1.2],
 'fire+electro':['過負荷！',1.3],'electro+fire':['過負荷！',1.3]};
-const r=table[key];
+let r=table[key];
+if(!r&&element==='wind'&&['fire','water','electro','ice'].includes(cur))r=['拡散！',1.15];
+if(!r&&element==='geo'&&['fire','water','electro','ice'].includes(cur))r=['結晶！',1];
+if(!r&&key==='dendro+fire'||!r&&key==='fire+dendro')r=['燃焼！',1.35];
+if(!r&&(key==='dendro+water'||key==='water+dendro'))r=['開花！',1.4];
+if(!r&&(key==='dendro+electro'||key==='electro+dendro'))r=['激化！',1.45];
 e.status=null;e.statusUntil=0;
 if(!r)return damage;
 const gy=groundH(e.x,e.z);
@@ -822,13 +968,25 @@ for(const o of[...enemies])if(o!==e&&Math.hypot(o.x-e.x,o.z-e.z)<4.2){
 o.hp-=Math.round(damage*.6);o.flashAt=now;
 addFloat('-'+Math.round(damage*.6),o.x,groundH(o.x,o.z)+2.1,o.z,ELEMENTS[element].color);
 if(o.hp<=0)killEnemy(o)}}
-if(key.includes('fire')&&key.includes('electro')){
+if(r[0]==='拡散！'){for(const o of[...enemies])if(o!==e&&Math.hypot(o.x-e.x,o.z-e.z)<4.6){
+o.status=cur;o.statusUntil=now+6000;o.hp-=Math.round(damage*.5);
+addFloat('-'+Math.round(damage*.5),o.x,groundH(o.x,o.z)+2.1,o.z,ELEMENTS[cur].color);
+if(o.hp<=0)killEnemy(o)}}
+if(r[0]==='結晶！'){shield=Math.min(24,shield+9);toast('🛡 結晶シールド +9（残り '+shield+'）')}
+if(r[0]==='開花！'){burst(e.x,gy+1.2,e.z,0x8ee06a,26,4.4);
+for(const o of[...enemies])if(o!==e&&Math.hypot(o.x-e.x,o.z-e.z)<3.8){
+o.hp-=Math.round(damage*.7);
+addFloat('-'+Math.round(damage*.7),o.x,groundH(o.x,o.z)+2.1,o.z,'#8ee06a');
+if(o.hp<=0)killEnemy(o)}}
+if(key.includes('fire')&&key.includes('electro')&&r[0]==='過負荷！'){
 const dx=e.x-playerPos.x,dz=e.z-playerPos.z,d=Math.hypot(dx,dz)||1;
 e.x+=dx/d*3.4;e.z+=dz/d*3.4;shake=Math.max(shake,.4)}
 sfx.thunder();
 return Math.round(damage*r[1]);
 }
 function damageEnemy(e,damage,color,element){
+if(e.kind==='SLIME'&&element&&e.element===element){
+addFloat('免疫',e.x,groundH(e.x,e.z)+2.1,e.z,'#cfe6f5');return}
 damage=applyReaction(e,element,damage);
 e.hp-=damage;e.flashAt=performance.now();
 burstEnergy=Math.min(100,burstEnergy+3);
@@ -898,12 +1056,13 @@ m.position.set(playerPos.x+Math.cos(a)*1.9,groundH(playerPos.x,playerPos.z)+1.25
 // ---------- party switching ----------
 function renderParty(){
 const box=$('party');if(!box)return;
-if(box.children.length!==chars.length){
+if(box.children.length!==chars.length||box.dataset.party!==partyIds.join(',')){
+box.dataset.party=partyIds.join(',');
 box.innerHTML='';
 chars.forEach((c,i)=>{
 const b=document.createElement('button');b.className='portrait';
 b.style.background='radial-gradient(circle at 35% 30%,'+ELEMENTS[c.element].color+',#223)';
-b.innerHTML=ELEMENTS[c.element].icon+'<br>'+c.name+'<span class="php"><i></i></span>';
+b.innerHTML='<span class="key">'+(i+1)+'</span>'+c.face+'<br>'+c.name+'<span class="elem">'+ELEMENTS[c.element].icon+'</span><span class="php"><i></i></span>';
 b.onclick=()=>switchChar(i);
 box.appendChild(b)});
 }
@@ -976,7 +1135,7 @@ c.mesh.rotation.y+=.004;
 if(Math.hypot(playerPos.x-c.x,playerPos.z-c.z)<2.3){
 c.opened=true;c.mesh.visible=false;
 const gain=Math.round(rand(12,22));
-p.shards+=gain;p.hp=Math.min(p.maxHp,p.hp+5);
+p.shards+=gain;fate+=1;saveAccount();p.hp=Math.min(p.maxHp,p.hp+5);
 showBanner('宝箱発見！ ◆+'+gain);
 log('宝箱を開けた。シャード +'+gain+'、HP +5','good');
 burst(c.x,groundH(c.x,c.z)+1.2,c.z,0xffd47b,34,4.2);sfx.level();questProgress('chest');
@@ -1194,8 +1353,8 @@ const line=npc.lines[npc.lineIdx++%npc.lines.length];
 if(npc.role==='quest'){
 if(quest&&quest.count>=quest.target){
 showDialog(npc.name,'おお、達成してくれたんだね！報酬の◆'+quest.reward+'だよ。',[
-{label:'報酬を受け取る',fn:()=>{const r=quest.reward;p.shards+=r;quest=null;
-toast('クエスト報酬 ◆+'+r);sfx.level();renderHud()}},
+{label:'報酬を受け取る',fn:()=>{const r=quest.reward;p.shards+=r;fate+=2;saveAccount();quest=null;
+toast('クエスト報酬 ◆+'+r+' ✦+2');sfx.level();renderHud()}},
 {label:'閉じる'}]);
 }else if(quest){
 showDialog(npc.name,line+'\n今の依頼：'+questText(),[{label:'わかった'}]);
@@ -1276,6 +1435,12 @@ let best=null,bd=3.6;
 const consider=(x,z,label,fn)=>{const d=Math.hypot(playerPos.x-x,playerPos.z-z);
 if(d<bd){bd=d;best={label,fn}}};
 for(const npc of npcs)consider(npc.x,npc.z,'💬 '+npc.name+'と話す',()=>talkNpc(npc));
+consider(STATUE.x,STATUE.z,'🗿 七天神像に祈る',()=>{
+p.hp=p.maxHp;chars.forEach(c=>{if(c.hp>0)c.hp=p.maxHp});
+stamina=staminaMax;burstEnergy=Math.min(100,burstEnergy+30);
+toast('七天神像の祝福：全員回復＋元素エネルギー');sfx.level();
+burst(STATUE.x,groundH(STATUE.x,STATUE.z)+4,STATUE.z,0x72e7ef,30,3.6);renderHud()});
+consider(DOMAIN.x,DOMAIN.z+3.4,'🌀 秘境に挑戦',startDomain);
 for(const c of campfires)consider(c.x,c.z,'🍳 料理する（🌿'+herbs+' 🐟'+fish+'）',cook);
 const pondDist=Math.hypot(playerPos.x-POND.x,playerPos.z-POND.z);
 if(pondDist<POND.r+2.6&&pondDist>POND.r-2.2){
@@ -1335,6 +1500,275 @@ scene.fog.color.copy(fogC);
 for(const li of lampLights)li.intensity=nightFactor*8;
 }
 
+// ---------- Genshin world: windmill, statue, domain, oculi ----------
+let windmillBlades=null;
+{
+const x=VILLAGE.x-11,z=VILLAGE.z+8;
+const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.3,10,8),
+new THREE.MeshStandardMaterial({color:0xf3e9d2,flatShading:true,roughness:.9}));
+tower.position.set(x,groundH(x,z)+5,z);tower.castShadow=true;scene.add(tower);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(2.3,2.4,8),
+new THREE.MeshStandardMaterial({color:0xc74a3a,flatShading:true}));
+roof.position.set(x,groundH(x,z)+11.1,z);roof.castShadow=true;scene.add(roof);
+windmillBlades=new THREE.Group();
+for(let i=0;i<4;i++){
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.55,4.6,.08),
+new THREE.MeshStandardMaterial({color:0xfff6e0,flatShading:true,side:THREE.DoubleSide}));
+blade.position.y=2.5;
+const holder=new THREE.Group();holder.rotation.z=i*Math.PI/2;holder.add(blade);
+windmillBlades.add(holder)}
+windmillBlades.position.set(x,groundH(x,z)+9.4,z+2.05);
+scene.add(windmillBlades);
+colliders.push({x,z,r:2.5});
+}
+// statue of the seven (heal + stamina blessing)
+const STATUE={x:4,z:-6};
+{
+const g=new THREE.Group();
+const base=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.9,.8,8),
+new THREE.MeshStandardMaterial({color:0xdfe8f2,flatShading:true,roughness:.6}));
+base.position.y=.4;g.add(base);
+const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.42,.62,3.4,7),
+new THREE.MeshStandardMaterial({color:0xe8f0f7,flatShading:true,roughness:.55}));
+pillar.position.y=2.4;g.add(pillar);
+const figure=buildPlayer({cloak:0xe8f0f7,cloakDark:0xb9cdd8,scarf:0x72e7ef,gem:0x72e7ef});
+figure.group.position.y=4.1;figure.group.scale.setScalar(1.25);g.add(figure.group);
+const li=new THREE.PointLight(0x72e7ef,6,12,1.8);li.position.y=5;g.add(li);
+shadowed(g);
+g.position.set(STATUE.x,groundH(STATUE.x,STATUE.z),STATUE.z);
+scene.add(g);colliders.push({x:STATUE.x,z:STATUE.z,r:1.8});
+}
+// domain gate
+const DOMAIN={x:28,z:16,active:false,kills:0,target:6};
+{
+const g=new THREE.Group();
+for(const sx of[-1,1]){
+const pillar=new THREE.Mesh(new THREE.BoxGeometry(.9,5.6,.9),
+new THREE.MeshStandardMaterial({color:0x8b93a1,flatShading:true,roughness:.8}));
+pillar.position.set(sx*2.1,2.8,0);g.add(pillar)}
+const top=new THREE.Mesh(new THREE.BoxGeometry(5.6,.9,1.1),
+new THREE.MeshStandardMaterial({color:0x6d7b8f,flatShading:true}));
+top.position.y=5.9;g.add(top);
+const portal=new THREE.Mesh(new THREE.PlaneGeometry(3.4,4.9),
+new THREE.MeshBasicMaterial({color:0x7a5fd0,transparent:true,opacity:.55,side:THREE.DoubleSide}));
+portal.position.y=2.7;g.add(portal);DOMAIN.portal=portal;
+const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.5,0),
+new THREE.MeshStandardMaterial({color:0xc77dff,emissive:0x7a3fd0,emissiveIntensity:1.4,flatShading:true}));
+gem.position.y=6.8;g.add(gem);
+shadowed(g);
+g.position.set(DOMAIN.x,groundH(DOMAIN.x,DOMAIN.z),DOMAIN.z);
+g.rotation.y=-.7;scene.add(g);
+colliders.push({x:DOMAIN.x-1.8,z:DOMAIN.z,r:.8},{x:DOMAIN.x+1.8,z:DOMAIN.z,r:.8});
+}
+function startDomain(){
+if(DOMAIN.active){toast('秘境挑戦中！残り '+(DOMAIN.target-DOMAIN.kills)+' 体');return}
+DOMAIN.active=true;DOMAIN.kills=0;
+showBanner('秘境・深層の試練');
+toast('秘境開始！敵を'+DOMAIN.target+'体倒そう');
+for(let i=0;i<3;i++)spawnEnemy(true);
+sfx.thunder();renderHud();
+}
+// oculi (collectibles -> stamina)
+const oculiMeshes=[];
+for(let i=0;i<12;i++){
+const pos=scatterPos(12,WORLD_R-4);
+const m=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),
+new THREE.MeshStandardMaterial({color:0x5fe8c0,emissive:0x1d8c6b,emissiveIntensity:1.5,flatShading:true}));
+const y=groundH(pos.x,pos.z)+rand(1.6,3.2);
+m.position.set(pos.x,y,pos.z);scene.add(m);
+oculiMeshes.push({x:pos.x,z:pos.z,y,mesh:m,taken:false,phase:rand(0,6.28)});
+}
+function updateGenshinWorld(now){
+if(windmillBlades)windmillBlades.rotation.z+=.0035;
+if(DOMAIN.portal)DOMAIN.portal.material.opacity=.42+Math.sin(now/420)*.16;
+for(const o of oculiMeshes){
+if(o.taken)continue;
+o.mesh.rotation.y+=.03;
+o.mesh.position.y=o.y+Math.sin(now/600+o.phase)*.22;
+if(Math.hypot(playerPos.x-o.x,playerPos.z-o.z)<2.1&&Math.abs((groundH(playerPos.x,playerPos.z)+playerY+1.4)-o.mesh.position.y)<2.6){
+o.taken=true;o.mesh.visible=false;oculi++;
+staminaMax=100+Math.floor(oculi/3)*10;stamina=staminaMax;
+toast('🍃 風の瞳を入手！（'+oculi+'/12）スタミナ上限 '+staminaMax);
+burst(o.x,o.mesh.position.y,o.z,0x5fe8c0,22,3.4);sfx.level();saveAccount();renderHud();
+}
+}
+}
+// ---------- menu: characters / wish / map / quests / bag ----------
+let menuTab='chars';
+function openMenu(tab='chars'){
+menuTab=tab;
+$('menuOverlay').classList.remove('hidden');
+renderMenu();
+}
+function closeMenu(){$('menuOverlay').classList.add('hidden')}
+function renderMenu(){
+const tabs=[['chars','キャラ編成'],['wish','祈願'],['map','マップ'],['quest','クエスト'],['bag','持ち物']];
+const tabBox=$('menuTabs');tabBox.innerHTML='';
+for(const[id,label]of tabs){
+const b=document.createElement('button');
+b.className='menutab'+(menuTab===id?' active':'');b.textContent=label;
+b.onclick=()=>{menuTab=id;renderMenu()};
+tabBox.appendChild(b)}
+$('menuMeta').textContent='◆ シャード '+(p?p.shards:0)+'　✦ 紡がれた運命 '+fate+
+'　🍃 風の瞳 '+oculi+'/12　🌿 薬草 '+herbs+'　🐟 魚 '+fish;
+const body=$('menuBody');body.innerHTML='';
+if(menuTab==='chars'){
+$('menuTitle').textContent='キャラ編成（最大4人）';
+const grid=document.createElement('div');grid.className='chargrid';
+for(const c of roster){
+const card=document.createElement('button');
+card.className='charcard'+(partyIds.includes(c.id)?' inparty':'')+(c.owned?'':' locked');
+card.innerHTML='<span class="face">'+c.face+'</span><b>'+c.name+'</b>'+
+'<span class="stars">'+'★'.repeat(c.rarity)+'</span>'+
+'<small>'+ELEMENTS[c.element].icon+' '+ELEMENTS[c.element].name+'元素　Lv'+c.lv+
+(c.constellation?'　命ノ星座 '+c.constellation+'凸':'')+'</small>'+
+'<small>'+(c.owned?(partyIds.includes(c.id)?'編成中（タップで外す）':'タップで編成'):'祈願で解放')+'</small>';
+card.onclick=()=>{
+if(!c.owned){toast(c.name+' は祈願で解放しよう');return}
+if(partyIds.includes(c.id)){
+if(partyIds.length<=1){toast('最低1人は必要');return}
+partyIds=partyIds.filter(id=>id!==c.id);
+}else{
+if(partyIds.length>=4){toast('編成は最大4人まで');return}
+partyIds.push(c.id);
+}
+rebuildParty();saveAccount();renderMenu();renderHud();
+};
+grid.appendChild(card);
+// level up button
+if(c.owned){
+const lv=document.createElement('button');lv.className='buybtn';
+lv.style.marginTop='6px';
+const cost=12+c.lv*6;
+lv.textContent='LvUP ◆'+cost;
+lv.disabled=!p||p.shards<cost;
+lv.onclick=e=>{e.stopPropagation();
+if(p.shards<cost)return;p.shards-=cost;c.lv++;c.atkBonus+=1;
+toast(c.name+' Lv'+c.lv+'！攻撃力アップ');sfx.level();saveAccount();renderMenu();renderHud()};
+card.appendChild(lv);
+}
+}
+body.appendChild(grid);
+}else if(menuTab==='wish'){
+$('menuTitle').textContent='祈願';
+const info=document.createElement('p');
+info.textContent='✦ 紡がれた運命 '+fate+'　｜　★5排出率6%（'+(30-pity)+'回以内に確定）　★4排出率28%　被りは命ノ星座で強化';
+body.appendChild(info);
+const row=document.createElement('div');row.className='wishrow';
+for(const n of[1,10]){
+const b=document.createElement('button');b.className='wishbtn';
+b.textContent=n+'回祈願（✦'+n+'）';b.disabled=fate<n;
+b.onclick=()=>doWish(n);row.appendChild(b)}
+body.appendChild(row);
+const res=document.createElement('div');res.id='wishResults';body.appendChild(res);
+}else if(menuTab==='map'){
+$('menuTitle').textContent='マップ';
+const cv=document.createElement('canvas');cv.id='bigMap';cv.width=640;cv.height=640;
+body.appendChild(cv);
+drawBigMap(cv);
+const row=document.createElement('div');row.className='wishrow';
+const spots=[['🏠 村',VILLAGE.x,VILLAGE.z+6],['🗿 七天神像',STATUE.x,STATUE.z+3],
+['🎣 池',POND.x-POND.r-2,POND.z],['🌀 秘境',DOMAIN.x,DOMAIN.z+4]];
+for(const[label,x,z]of spots){
+const b=document.createElement('button');b.className='menutab';b.textContent=label+'へ移動';
+b.onclick=()=>{playerPos.x=x;playerPos.z=z;playerY=0;vy=0;closeMenu();
+toast(label+'へ移動した');sfx.dash()};
+row.appendChild(b)}
+body.appendChild(row);
+}else if(menuTab==='quest'){
+$('menuTitle').textContent='クエスト';
+const q=document.createElement('p');
+q.textContent=quest?questText()+'　報酬 ◆'+quest.reward:'受注中のクエストはない。村長ハルに話しかけよう。';
+body.appendChild(q);
+const d=document.createElement('p');
+d.textContent='討伐ノルマ：'+floorKills+'/'+quota+'（SECTOR '+(p?p.floor:1)+'）　秘境：'+(DOMAIN.active?DOMAIN.kills+'/'+DOMAIN.target:'未挑戦');
+body.appendChild(d);
+}else{
+$('menuTitle').textContent='持ち物';
+const items=[
+['◆ シャード',p?p.shards:0,'ショップ・キャラ育成に使う'],
+['✦ 紡がれた運命',fate,'祈願に使う。クエスト・宝箱・秘境で入手'],
+['🌿 薬草',herbs,'焚き火で3つ料理すると回復＋攻撃バフ'],
+['🐟 魚',fish,'焚き火で焼いて食べられる'],
+['🍃 風の瞳',oculi+'/12','3つ集めるごとにスタミナ上限アップ']];
+for(const[name,count,desc]of items){
+const row=document.createElement('div');row.className='shopitem';
+row.innerHTML='<div><b>'+name+'</b><small>'+desc+'</small></div><b>'+count+'</b>';
+body.appendChild(row)}
+}
+}
+function rebuildParty(){
+const curId=chars[activeChar]?chars[activeChar].id:null;
+chars=partyIds.map(id=>roster.find(c=>c.id===id));
+players=chars.map(c=>c.built);
+activeChar=Math.max(0,partyIds.indexOf(curId));
+roster.forEach(c=>c.built.group.visible=false);
+player=players[activeChar];player.group.visible=true;
+player.group.position.set(playerPos.x,groundH(playerPos.x,playerPos.z)+playerY,playerPos.z);
+if(p)p.hp=Math.max(1,chars[activeChar].hp);
+const box=$('party');box.innerHTML='';box.dataset.party='';
+}
+function doWish(n){
+if(fate<n)return;
+fate-=n;
+const results=[];
+for(let i=0;i<n;i++){
+pity++;
+const roll=Math.random();
+let rarity=3;
+if(pity>=30||roll<.06)rarity=5;
+else if(roll<.34)rarity=4;
+if(rarity===5)pity=0;
+if(rarity===3){results.push({rarity,name:'シャードの塊',face:'◆',desc:'◆+14'});if(p)p.shards+=14}
+else{
+const pool=roster.filter(c=>c.rarity===rarity);
+const c=pool[Math.floor(Math.random()*pool.length)];
+if(c.owned){c.constellation++;c.atkBonus+=1;
+results.push({rarity,name:c.name,face:c.face,desc:'命ノ星座 '+c.constellation+'凸！攻撃+1'})}
+else{c.owned=true;c.hp=p?p.maxHp:30;
+results.push({rarity,name:c.name,face:c.face,desc:'NEW！'+ELEMENTS[c.element].name+'元素'})}
+}
+}
+saveAccount();renderMenu();
+const res=$('wishResults');
+if(res){res.innerHTML='';
+results.forEach((r,i)=>{
+const card=document.createElement('div');
+card.className='wishcard r'+r.rarity;
+card.style.animationDelay=(i*.12)+'s';
+card.innerHTML='<span class="face">'+r.face+'</span>'+r.name+
+'<div class="stars">'+'★'.repeat(r.rarity)+'</div><small>'+r.desc+'</small>';
+res.appendChild(card)})}
+if(results.some(r=>r.rarity===5)){showBanner('★5 出現！');sfx.level()}
+else sfx.pickup();
+renderHud();
+}
+function drawBigMap(cv){
+const ctx=cv.getContext('2d'),S=cv.width,C=S/2,scale=C/(WORLD_R+8);
+ctx.fillStyle='#7fb069';ctx.fillRect(0,0,S,S);
+ctx.fillStyle='#93d66b';ctx.beginPath();ctx.arc(C,C,WORLD_R*scale,0,7);ctx.fill();
+const px=x=>C+x*scale,pz=z=>C+z*scale;
+ctx.fillStyle='#4db8ff';ctx.beginPath();ctx.arc(px(POND.x),pz(POND.z),POND.r*scale,0,7);ctx.fill();
+ctx.font='26px sans-serif';ctx.textAlign='center';
+ctx.fillText('🏠',px(VILLAGE.x),pz(VILLAGE.z));
+ctx.fillText('🗿',px(STATUE.x),pz(STATUE.z));
+ctx.fillText('🌀',px(DOMAIN.x),pz(DOMAIN.z));
+ctx.fillText('🎣',px(POND.x),pz(POND.z));
+for(const w of waypoints){ctx.fillStyle=w.active?'#4db8ff':'#cfe6f5';
+ctx.beginPath();ctx.arc(px(w.x),pz(w.z),8,0,7);ctx.fill();
+ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
+ctx.fillStyle='#ffd47b';
+for(const c of chests)if(!c.opened){ctx.save();ctx.translate(px(c.x),pz(c.z));ctx.rotate(Math.PI/4);
+ctx.fillRect(-6,-6,12,12);ctx.restore()}
+ctx.fillStyle='#5fe8c0';
+for(const o of oculiMeshes)if(!o.taken){ctx.beginPath();ctx.arc(px(o.x),pz(o.z),5,0,7);ctx.fill()}
+ctx.save();ctx.translate(px(playerPos.x),pz(playerPos.z));
+ctx.rotate(Math.atan2(Math.sin(facing),-Math.cos(facing)));
+ctx.fillStyle='#fff';ctx.strokeStyle='#225';ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(10,11);ctx.lineTo(0,5);ctx.lineTo(-10,11);ctx.closePath();
+ctx.fill();ctx.stroke();ctx.restore();
+}
+
 // ---------- combat ----------
 function overlaysOpen(){return !$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.contains('hidden')}
 function playerAttack(){
@@ -1387,7 +1821,10 @@ sfx.dash();
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+.7,playerPos.z,0x72e7ef,12,2.2);
 }
 function hurtPlayer(e,now){
-const incoming=Math.max(1,e.atk-p.armor);
+let incoming=Math.max(1,e.atk-p.armor);
+if(shield>0){const absorbed=Math.min(shield,incoming);shield-=absorbed;incoming-=absorbed;
+addFloat('🛡-'+absorbed,playerPos.x,groundH(playerPos.x,playerPos.z)+2.8,playerPos.z,'#e8c05f');
+if(incoming<=0){iframesUntil=now+500;renderHud();return}}
 p.hp-=incoming;iframesUntil=now+950;shake=Math.max(shake,.45);
 const dx=playerPos.x-e.x,dz=playerPos.z-e.z,d=Math.hypot(dx,dz)||1;
 playerPos.x+=dx/d*1.1;playerPos.z+=dz/d*1.1;
@@ -1440,7 +1877,7 @@ e.x+=mx;e.z+=mz;
 const rr=Math.hypot(e.x,e.z);
 if(rr>WORLD_R){e.x*=WORLD_R/rr;e.z*=WORLD_R/rr}
 const gy=groundH(e.x,e.z);
-const bob=e.kind==='HOLLOW STALKER'?Math.sin(now/420+e.phase)*.14:Math.abs(Math.sin(now/240+e.phase))*.09;
+const bob=e.kind==='HOLLOW STALKER'?Math.sin(now/420+e.phase)*.14:e.kind==='SLIME'?Math.abs(Math.sin(now/260+e.phase))*.42:Math.abs(Math.sin(now/240+e.phase))*.09;
 e.mesh.position.set(e.x,gy+bob,e.z);
 if(d>.1)e.mesh.rotation.y=Math.atan2(dx,dz);
 const spawnScale=clamp((now-e.spawnAt)/380,0,1);
@@ -1515,8 +1952,10 @@ const ox=playerPos.x+Math.cos(a)*1.9,oz=playerPos.z+Math.sin(a)*1.9;
 for(const e of[...enemies])
 if(Math.hypot(e.x-ox,e.z-oz)<1.15&&now>=(e.orbHitAt||0)){
 e.orbHitAt=now+380;damageEnemy(e,3,ELEMENTS[curChar().element].color,curChar().element)}}
-if(now>stamRegenAt)stamina=Math.min(100,stamina+dt*17);
-$('stamFill').style.width=clamp(stamina,0,100)+'%';
+if(now>stamRegenAt)stamina=Math.min(staminaMax,stamina+dt*17);
+$('stamFill').style.width=clamp(stamina/staminaMax*100,0,100)+'%';
+$('stamWheel').style.background='conic-gradient(#ffd47b '+(clamp(stamina/staminaMax,0,1)*360)+'deg,rgba(255,255,255,.25) 0)';
+$('stamWheel').style.opacity=stamina>=staminaMax?0:1;
 $('burstFill').style.width=clamp(burstEnergy,0,100)+'%';
 $('burstBtn').classList.toggle('ready',burstEnergy>=100);
 const skillLeft=Math.max(0,(skillReadyAt-now)/1000);
@@ -1524,6 +1963,7 @@ $('skillBtn').classList.toggle('cooling',skillLeft>0);
 $('skillBtn').textContent=skillLeft>0?'スキル '+skillLeft.toFixed(0):'元素スキル';
 updateWorldPoints(now);
 updateInteract(now);
+updateGenshinWorld(now);
 if(combo&&now>=comboUntil)combo=0;
 $('comboHud').textContent=combo>=2?combo+' COMBO':'';
 $('dashBtn').classList.toggle('cooling',now<dashReadyAt);
@@ -1555,6 +1995,11 @@ const dashing=now<dashUntil;
 let vx=0,vz=0,speed=0;
 if(dashing){vx=dashDir.x;vz=dashDir.z;speed=22}
 else if(mv.mag>0){vx=mv.x;vz=mv.z;speed=7.4*p.speedMul*mv.mag;
+const inPond=Math.hypot(playerPos.x-POND.x,playerPos.z-POND.z)<POND.r-0.6;
+if(inPond&&playerY===0){speed*=.52;
+stamina=Math.max(0,stamina-dt*8);stamRegenAt=now+600;
+if(Math.random()<.25)burst(playerPos.x,groundH(playerPos.x,playerPos.z)+.35,playerPos.z,0x9fd8ff,3,1.4);
+if(stamina<=0){p.hp=Math.max(1,p.hp-dt*2);renderHud()}}
 if(mv.mag>.92&&stamina>1){speed*=1.42;stamina=Math.max(0,stamina-dt*13);stamRegenAt=now+700}}
 if(speed>0){
 playerPos.x+=vx*speed*dt;playerPos.z+=vz*speed*dt;
@@ -1593,7 +2038,8 @@ burst(playerPos.x,gy+.25,playerPos.z,0xd8ecff,8,1.8)}
 }
 player.wings.visible=gliding;
 const bob=(speed>0&&playerY===0)?Math.abs(Math.sin(walkPhase))*.13:Math.sin(now/600)*.03;
-player.group.position.set(playerPos.x,gy+bob+playerY,playerPos.z);
+const swimSink=(Math.hypot(playerPos.x-POND.x,playerPos.z-POND.z)<POND.r-0.6&&playerY===0)?-.55:0;
+player.group.position.set(playerPos.x,gy+bob+playerY+swimSink,playerPos.z);
 let fd=facing-player.group.rotation.y;
 while(fd>Math.PI)fd-=Math.PI*2;
 while(fd<-Math.PI)fd+=Math.PI*2;
@@ -1666,9 +2112,10 @@ $('attackBtn').disabled=true;
 }
 function start(){
 p=newPlayer();level=1;xp=0;xpNeed=3;floorKills=0;quota=6;
-chars.forEach(c=>c.hp=30);activeChar=0;
-players.forEach((pl,i)=>pl.group.visible=i===0);player=players[0];
-stamina=100;burstEnergy=0;skillReadyAt=0;playerY=0;vy=0;
+roster.forEach(c=>c.hp=30);activeChar=0;shield=0;DOMAIN.active=false;
+roster.forEach(c=>c.built.group.visible=false);
+players=chars.map(c=>c.built);player=players[0];player.group.visible=true;
+stamina=staminaMax;burstEnergy=0;skillReadyAt=0;playerY=0;vy=0;
 herbs=0;fish=0;quest=null;fishing=null;hideDialog();
 waveSpawned=false;awaitingSkill=false;combo=0;swing=0;
 novaTimer=4;thunderTimer=3;spawnTimer=5;logLines=[];
@@ -1714,6 +2161,39 @@ for(const e of[...enemies])
 if(Math.hypot(e.x-playerPos.x,e.z-playerPos.z)<6.5)
 damageEnemy(e,Math.round(p.atk*1.1),'#4db8ff','water');
 sfx.pickup();
+}else if(el==='ice'){
+showBanner('氷結の環');
+addRingEffect(playerPos.x,gy,playerPos.z);
+burst(playerPos.x,gy+1.2,playerPos.z,0xa8ecff,34,4.6);
+for(const e of[...enemies])
+if(Math.hypot(e.x-playerPos.x,e.z-playerPos.z)<6.5){
+e.stunUntil=Math.max(e.stunUntil,now+1200);
+damageEnemy(e,Math.round(p.atk*1.3),'#a8ecff','ice')}
+sfx.thunder();
+}else if(el==='wind'){
+showBanner('風圧の渦');
+addRingEffect(playerPos.x,gy,playerPos.z);
+for(const e of[...enemies]){
+const dx=e.x-playerPos.x,dz=e.z-playerPos.z,d=Math.hypot(dx,dz);
+if(d<7){e.x-=dx/(d||1)*1.8;e.z-=dz/(d||1)*1.8;
+damageEnemy(e,Math.round(p.atk*1.2),'#5fe8c0','wind')}}
+burst(playerPos.x,gy+1.4,playerPos.z,0x5fe8c0,36,5);sfx.dash();
+}else if(el==='geo'){
+showBanner('岩の盾');
+shield=Math.min(36,shield+18);
+addRingEffect(playerPos.x,gy,playerPos.z);
+toast('🛡 シールド '+shield);
+for(const e of[...enemies])
+if(Math.hypot(e.x-playerPos.x,e.z-playerPos.z)<5)
+damageEnemy(e,Math.round(p.atk*1.2),'#e8c05f','geo');
+sfx.hit();
+}else if(el==='dendro'){
+showBanner('草の祝福');
+p.hp=Math.min(p.maxHp,p.hp+5);
+for(const e of[...enemies])
+if(Math.hypot(e.x-playerPos.x,e.z-playerPos.z)<7)
+damageEnemy(e,Math.round(p.atk*1.25),'#8ee06a','dendro');
+burst(playerPos.x,gy+1.6,playerPos.z,0x8ee06a,34,4);sfx.pickup();
 }else{
 showBanner('雷霆連撃');
 const targets=[...enemies].sort((a,b)=>
@@ -1801,6 +2281,8 @@ p.hp=Math.min(p.maxHp,p.hp+heal);
 chars.forEach((c,i)=>{if(i!==activeChar&&c.hp>0)c.hp=Math.min(p.maxHp,c.hp+heal*.6)});
 addFloat('+'+heal,playerPos.x,groundH(playerPos.x,playerPos.z)+2.4,playerPos.z,'#a2f5cf');
 log('休息した。HP +'+heal,'good');sfx.pickup();renderHud()};
+$('menuBtn').onclick=()=>openMenu('chars');
+$('menuClose').onclick=closeMenu;
 $('interactBtn').addEventListener('pointerdown',e=>{e.preventDefault();
 if(currentInteract)currentInteract.fn()});
 $('photoBtn').onclick=()=>{document.body.classList.add('photo');toast('写真モード（✕で戻る）')};
@@ -1835,7 +2317,8 @@ if(k==='e'&&!e.repeat)elementalSkill();
 if(k==='q'&&!e.repeat)elementalBurst();
 if(k==='f'&&!e.repeat){jumpHeld=true;tryJump()}
 if(k==='r'&&!e.repeat&&currentInteract)currentInteract.fn();
-if(k==='1')switchChar(0);if(k==='2')switchChar(1);if(k==='3')switchChar(2);
+if(k==='1')switchChar(0);if(k==='2')switchChar(1);if(k==='3')switchChar(2);if(k==='4')switchChar(3);
+if(k==='m'&&!e.repeat){$('menuOverlay').classList.contains('hidden')?openMenu('chars'):closeMenu()}
 });
 addEventListener('keyup',e=>{
 const k=e.key.toLowerCase();
@@ -1860,7 +2343,7 @@ if(now<slowUntil)dt*=.22;
 for(const c of clouds){c.position.x+=dt*1.1;if(c.position.x>110)c.position.x=-110}
 updateDayNight(dt);
 const active=started||!$('startOverlay').classList.contains('hidden')===false;
-const playing=p&&p.hp>0&&!awaitingSkill&&!overlaysOpen()&&!dialogOpen&&$('shopOverlay').classList.contains('hidden');
+const playing=p&&p.hp>0&&!awaitingSkill&&!overlaysOpen()&&!dialogOpen&&$('shopOverlay').classList.contains('hidden')&&$('menuOverlay').classList.contains('hidden');
 if(playing){
 stepMovement(dt,now);
 updateEnemies(dt,now);
