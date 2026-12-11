@@ -1710,7 +1710,7 @@ ctx.fill();ctx.stroke();ctx.restore();
 }
 
 // ---------- combat ----------
-function overlaysOpen(){return !$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.contains('hidden')}
+function overlaysOpen(){return !$('startOverlay').classList.contains('hidden')}
 function playerAttack(){
 const now=performance.now();
 if(!p||p.hp<=0||awaitingSkill||now<nextAttackAt||overlaysOpen())return;
@@ -1723,14 +1723,6 @@ const atkElement=curChar().element;
 player.staffPivot.userData.swingAt=now;
 const lastFx=effects[effects.length-1];if(lastFx&&lastFx.mesh.material)lastFx.mesh.material.color.set(ELEMENTS[curChar().element].hex);
 sfx.slash();
-if(p.wave){
-const mesh=new THREE.Mesh(waveGeo,waveMat.clone());
-mesh.position.set(playerPos.x+Math.sin(facing)*1.7,gy+1.25,playerPos.z+Math.cos(facing)*1.7);
-mesh.rotation.y=facing+Math.PI/2;scene.add(mesh);
-projectiles.push({x:mesh.position.x,z:mesh.position.z,dir:facing,until:now+850,hit:new Set(),mesh,element:atkElement});
-}
-const echoHit=p.echo&&Math.random()<.25;
-if(echoHit)log('残響連鎖！追加ダメージ +4','good');
 const range=heavy?3.4:2.9;
 const hits=enemies.filter(e=>{
 const dx=e.x-playerPos.x,dz=e.z-playerPos.z,d=Math.hypot(dx,dz);
@@ -1739,7 +1731,7 @@ let diff=Math.abs(Math.atan2(dx,dz)-facing);
 if(diff>Math.PI)diff=2*Math.PI-diff;
 return diff<=(heavy?1.6:1.3)});
 for(const e of hits){
-const damage=Math.round((p.atk+curChar().atkBonus+(performance.now()<atkBuffUntil?2:0)+(e.elite?p.eliteBonus:0)+(echoHit?4:0))*(heavy?1.5:1));
+const damage=Math.round((p.atk+curChar().atkBonus+(performance.now()<atkBuffUntil?2:0))*(heavy?1.5:1));
 sfx.hit();
 const kb=(heavy?2.4:1.5)*(e.kind==='IRON WRAITH'?.25:1);
 e.x+=Math.sin(facing)*kb;e.z+=Math.cos(facing)*kb;
@@ -1755,7 +1747,7 @@ if(stamina<16)return;stamina-=16;stamRegenAt=now+700;
 const mv=moveVector();
 dashDir=(mv.x||mv.z)?{x:mv.x,z:mv.z}:{x:Math.sin(facing),z:Math.cos(facing)};
 facing=Math.atan2(dashDir.x,dashDir.z);
-dashUntil=now+265;dashReadyAt=now+1500*p.dashCdMul;
+dashUntil=now+265;dashReadyAt=now+1500;
 iframesUntil=Math.max(iframesUntil,now+300);
 sfx.dash();
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+.7,playerPos.z,0x72e7ef,12,2.2);
@@ -1771,7 +1763,7 @@ playerPos.x+=dx/d*1.1;playerPos.z+=dz/d*1.1;
 addFloat('-'+incoming,playerPos.x,groundH(playerPos.x,playerPos.z)+2.5,playerPos.z,'#ffb3c0');
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1.2,playerPos.z,0xff8fa3,12,2.6);
 log(e.name+' の攻撃。'+incoming+' ダメージを受けた。','bad');sfx.hurt();
-if(p.thorns>0&&e.hp>0)damageEnemy(e,p.thorns,'#a2f5cf');
+
 if(p.hp<=0){chars[activeChar].hp=0;
 const alive=chars.findIndex((c,i)=>i!==activeChar&&c.hp>0);
 if(alive>=0){log(curChar().name+' が倒れた！','bad');
@@ -1779,7 +1771,7 @@ activeChar=alive;p.hp=chars[alive].hp;switchReadyAt=now+900;
 player.group.visible=false;player=players[alive];player.group.visible=true;
 iframesUntil=now+1500;showBanner(chars[alive].name+' に交代');
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1.4,playerPos.z,ELEMENTS[chars[alive].element].hex,24,3.6)}
-else endRun()}
+else respawnAtStatue()}
 renderHud();
 }
 function updateEnemies(dt,now){
@@ -1876,22 +1868,6 @@ else if(ef.type==='ring'){const s=.6+k*5.2;ef.mesh.scale.set(s,s,s);
 ef.mesh.material.opacity=.9*(1-k)}
 else if(ef.mesh.material)ef.mesh.material.opacity=1-k;
 return true});
-if(p.nova){novaTimer-=dt;if(novaTimer<=0){novaTimer=4;
-addRingEffect(playerPos.x,groundH(playerPos.x,playerPos.z),playerPos.z);sfx.dash();
-for(const e of[...enemies]){
-const dx=e.x-playerPos.x,dz=e.z-playerPos.z,d=Math.hypot(dx,dz);
-if(d<5.4){e.x+=dx/(d||1)*2.2;e.z+=dz/(d||1)*2.2;damageEnemy(e,4,ELEMENTS[curChar().element].color,curChar().element)}}}}
-if(p.thunder&&enemies.length){thunderTimer-=dt;if(thunderTimer<=0){thunderTimer=3;
-const e=enemies[Math.floor(Math.random()*enemies.length)];
-addBoltEffect(e.x,groundH(e.x,e.z)+1,e.z);sfx.thunder();
-burst(e.x,groundH(e.x,e.z)+1.2,e.z,0xfff7ae,18,3.6);
-damageEnemy(e,7,'#c77dff','electro')}}
-if(p.orbs)for(let i=0;i<p.orbs;i++){
-const a=now/420+i*(Math.PI*2/p.orbs);
-const ox=playerPos.x+Math.cos(a)*1.9,oz=playerPos.z+Math.sin(a)*1.9;
-for(const e of[...enemies])
-if(Math.hypot(e.x-ox,e.z-oz)<1.15&&now>=(e.orbHitAt||0)){
-e.orbHitAt=now+380;damageEnemy(e,3,ELEMENTS[curChar().element].color,curChar().element)}}
 if(now>stamRegenAt)stamina=Math.min(staminaMax,stamina+dt*17);
 $('stamFill').style.width=clamp(stamina/staminaMax*100,0,100)+'%';
 $('stamWheel').style.background='conic-gradient(#ffd47b '+(clamp(stamina/staminaMax,0,1)*360)+'deg,rgba(255,255,255,.25) 0)';
@@ -1904,14 +1880,13 @@ $('skillBtn').textContent=skillLeft>0?'スキル '+skillLeft.toFixed(0):'元素�
 updateWorldPoints(now);
 updateInteract(now);
 updateGenshinWorld(now);
-if(combo&&now>=comboUntil)combo=0;
-$('comboHud').textContent=combo>=2?combo+' COMBO':'';
-$('dashBtn').classList.toggle('cooling',now<dashReadyAt);
-// spawning
-spawnTimer-=dt;
-const cap=Math.min(8,1+p.floor);
-if(spawnTimer<=0){spawnTimer=Math.max(1.9,3.8-p.floor*.2);
-if(enemies.length<cap)spawnEnemy()}
+$('dashBtn').classList.toggle('cooling',now<dashReadyAt);$('dashBtn').classList.toggle('cooling',now<dashReadyAt);
+// Respawn field enemies at their original camps after a cooldown.
+for(const [id,at] of worldRespawns){
+ if(now>=at&&!enemies.some(e=>e.anchorIndex===id)){
+  spawnEnemy(false,{...WORLD_ENEMY_POINTS[id],id});worldRespawns.delete(id);
+ }
+}
 }
 
 // ---------- movement & camera ----------
@@ -1934,7 +1909,7 @@ const mv=moveVector();
 const dashing=now<dashUntil;
 let vx=0,vz=0,speed=0;
 if(dashing){vx=dashDir.x;vz=dashDir.z;speed=22}
-else if(mv.mag>0){vx=mv.x;vz=mv.z;speed=7.4*p.speedMul*mv.mag;
+else if(mv.mag>0){vx=mv.x;vz=mv.z;speed=7.4*mv.mag;
 const inPond=Math.hypot(playerPos.x-POND.x,playerPos.z-POND.z)<POND.r-0.6;
 if(inPond&&playerY===0){speed*=.52;
 stamina=Math.max(0,stamina-dt*8);stamRegenAt=now+600;
@@ -2249,7 +2224,6 @@ let dt=Math.min(.05,(now-lastT)/1000);lastT=now;
 if(now<slowUntil)dt*=.22;
 for(const c of clouds){c.position.x+=dt*1.1;if(c.position.x>110)c.position.x=-110}
 updateDayNight(dt);
-const active=started||!$('startOverlay').classList.contains('hidden')===false;
 const playing=p&&p.hp>0&&!awaitingSkill&&!overlaysOpen()&&!dialogOpen&&$('shopOverlay').classList.contains('hidden')&&$('menuOverlay').classList.contains('hidden')&&!document.body.classList.contains('photo');
 if(playing){
 stepMovement(dt,now);
@@ -2264,7 +2238,6 @@ player.group.position.set(playerPos.x,groundH(playerPos.x,playerPos.z)+Math.sin(
 }
 for(const e of enemies){e.bar.quaternion.copy(camera.quaternion)}
 }
-syncOrbs(now);
 drawMinimap(now);
 updateParticles(now);
 updateFloats(now);
