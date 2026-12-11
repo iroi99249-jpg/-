@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>UNDERCORE — Open World</title>
+<title>UNDERCORE — 星巡る草原</title>
 <style>
 :root{--cyan:#72e7ef;--gold:#ffd47b;--red:#ff7187;--panel:rgba(10,22,34,.72);--line:rgba(114,231,239,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -56,8 +56,6 @@ color:#fff;font-weight:900;font-size:11px;text-shadow:0 1px 4px #000;box-shadow:
 font-size:10px;font-weight:900;text-shadow:0 1px 4px #000;box-shadow:0 8px 22px #0007}
 .skillbtn.cooling{opacity:.4}
 .skillbtn.ready{border-color:var(--gold);box-shadow:0 0 22px #ffd47baa}
-#comboHud{position:fixed;right:calc(18px + env(safe-area-inset-right));top:calc(110px + env(safe-area-inset-top));z-index:3;
-font-size:22px;font-weight:900;color:var(--gold);text-shadow:0 0 16px #ffd47b88,0 2px 6px #000;pointer-events:none;text-align:right}
 .controls{position:fixed;z-index:4}
 #joyBase{left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));
 width:132px;height:132px;border-radius:50%;border:1px solid var(--line);background:rgba(10,22,34,.45);backdrop-filter:blur(4px)}
@@ -271,24 +269,23 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 <div id="game"></div>
 
 <div class="hud panel" id="statusHud">
-  <div class="brand">UNDERCORE<small>OPEN WORLD</small></div>
+  <div class="brand">UNDERCORE<small>ADVENTURE RPG</small></div>
   <div class="hpbar"><div id="hpFill"></div></div>
   <div class="xpbar"><div id="xpFill"></div></div>
   <div class="stambar"><div id="stamFill"></div></div>
   <div class="stambar"><div id="burstFill"></div></div>
   <div class="statline">
-    <span>Lv <b id="lv">1</b></span><span>HP <b id="hp">30/30</b></span>
-    <span>攻撃 <b id="atk">5</b></span><span>◆ <b id="shards">0</b></span>
-    <span>討伐 <b id="quota">0/6</b></span>
+    <span>冒険ランク <b id="lv">1</b></span><span>HP <b id="hp">100/100</b></span>
+    <span>攻撃 <b id="atk">10</b></span><span>モラ <b id="shards">0</b></span>
   </div>
-  <div id="build">スキル未取得</div>
+  <div id="build">風渡りの草原を探索しよう</div>
 </div>
 <canvas id="minimap" width="192" height="192"></canvas>
-<div class="hud panel" id="objective">依頼：草原の敵を討伐しよう</div>
+<div class="hud panel" id="objective">風渡りの草原を探索しよう</div>
 <div id="party"></div>
-<div class="hud panel" id="floorHud">SECTOR 01 / 討伐 0/6</div>
+<div class="hud panel" id="floorHud">モンド地方 ・ 風渡りの草原</div>
 <div class="hud panel" id="enemyHud">
-  <div class="brand">HOSTILE CONTACT</div>
+  <div class="brand">敵情報</div>
   <div id="enemyName">索敵中…</div>
   <div class="hpbar"><div id="enemyHpFill" style="background:linear-gradient(90deg,#ff7187,#ffb3c0)"></div></div>
   <div id="enemyDesc">敵影なし。草原を探索しよう。</div>
@@ -315,7 +312,7 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 </div>
 <div id="stamWheel"></div>
 <div id="banner"></div>
-<div id="comboHud"></div>
+
 <div class="hud" id="logHud"></div>
 
 <div class="controls" id="joyBase"><div id="joyKnob"></div></div>
@@ -334,12 +331,12 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 <div class="overlay" id="startOverlay">
   <div class="modal">
     <div id="doorArch"></div>
-    <div class="kicker">UNDERCORE</div>
-    <h2>風の草原</h2>
-    <p>広い草原を自由に走り回る3D探索。炎・水・雷の3人を切り替えて元素反応を起こそう。宝箱やワープポイントも探してみて。討伐ノルマ達成で次のセクターへ。</p>
-    <p>やることは自由。村でクエストや買い物、採取して料理、池で釣り、宝箱探し、写真モードまで。操作：左ジョイスティック移動／画面ドラッグでカメラ／攻撃長押し／元素スキル・爆発／ジャンプ長押しで滑空／右アイコンで交代／近づくと出るボタンで話す・釣る・料理（PCはWASD、Space攻撃、Eスキル、Q爆発、Fジャンプ、R調べる、1〜3交代）。<b>横画面推奨</b>です。</p>
+    <div class="kicker">AN ORIGINAL FANTASY ADVENTURE</div>
+    <h2>星巡る大地</h2>
+    <p>風が吹き抜ける草原、古代の遺跡、元素の力を宿す仲間たち。広い世界を旅しながら、七つの元素を組み合わせて戦おう。</p>
+    <p>キャラクターを切り替えて戦うリアルタイムアクションRPG。敵の拠点を攻略し、宝箱や風の瞳を探し、村人の依頼をこなして冒険ランクを上げよう。探索したワープポイントはいつでも利用できます。<br><b>操作：</b>左スティック移動／画面ドラッグでカメラ／攻撃・元素スキル・元素爆発／ジャンプ長押しで滑空／右のキャラアイコンで交代。PCはWASD・Space・E・Q・F・1〜4。<b>横画面推奨</b>。</p>
     <button class="bigbtn" id="startBtn">タップして開始</button>
-    <p style="font-size:11px;letter-spacing:.2em">Ver 4.0　UID 800000001</p>
+    <p style="font-size:11px;letter-spacing:.2em">UNDERCORE ADVENTURE PROJECT</p>
   </div>
 </div>
 
@@ -347,7 +344,7 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
   <div class="modal">
     <div class="kicker">VILLAGE SHOP</div>
     <h2>村の商店</h2>
-    <p id="shopShards">所持シャード ◆0</p>
+    <p id="shopShards">所持モラ 0</p>
     <div id="shopItems"></div>
     <button class="bigbtn" id="shopClose">閉じる</button>
   </div>
@@ -355,7 +352,7 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 
 <div class="overlay hidden" id="menuOverlay">
   <div class="modal">
-    <div class="kicker">UNDERCORE MENU</div>
+    <div class="kicker">ADVENTURER’S MENU</div>
     <h2 id="menuTitle">メニュー</h2>
     <p id="menuMeta"></p>
     <div class="menutabs" id="menuTabs"></div>
