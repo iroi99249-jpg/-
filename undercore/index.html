@@ -699,6 +699,8 @@ return{group:g,bar,fg};
 // ---------- game state ----------
 let p=null,enemies=[],projectiles=[],pickups=[],effects=[],floats=[];
 let adventureRank=1,adventureXp=0,adventureXpNeed=100,savedMora=0;
+let savedHerbs=0,savedFish=0,savedQuest=null,savedQuestSerial=0,savedKills=0,savedHpBonus=0;
+let savedWorldPosition={x:0,z:6},lastSaveAt=0;
 const openedChestIds=new Set(),unlockedWaypointIds=new Set(),foundOculiIds=new Set();
 const worldRespawns=new Map();
 let awaitingSkill=false,attacking=false,nextAttackAt=0,iframesUntil=0,swing=0;
@@ -735,6 +737,8 @@ try{
  if(save){
   fate=save.fate??8;pity=save.pity||0;oculi=save.oculi||0;savedMora=save.mora||0;
   adventureRank=save.adventureRank||1;adventureXp=save.adventureXp||0;adventureXpNeed=save.adventureXpNeed||100;
+  savedHerbs=save.herbs||0;savedFish=save.fish||0;savedQuest=save.quest||null;savedQuestSerial=save.questSerial||0;savedKills=save.kills||0;savedHpBonus=save.hpBonus||0;
+  if(save.worldPosition&&Number.isFinite(save.worldPosition.x)&&Number.isFinite(save.worldPosition.z))savedWorldPosition={x:clamp(save.worldPosition.x,-WORLD_R+3,WORLD_R-3),z:clamp(save.worldPosition.z,-WORLD_R+3,WORLD_R-3)};
   (save.openedChests||[]).forEach(id=>openedChestIds.add(id));
   (save.unlockedWaypoints||[]).forEach(id=>unlockedWaypointIds.add(id));
   if(Array.isArray(save.foundOculi))save.foundOculi.forEach(id=>foundOculiIds.add(id));
@@ -752,6 +756,7 @@ function saveAccount(){
  try{
   localStorage.setItem('undercore-account',JSON.stringify({
    fate,pity,oculi,partyIds,mora:p?p.shards:savedMora,adventureRank,adventureXp,adventureXpNeed,
+   herbs,fish,quest,questSerial,kills:p?p.kills:savedKills,hpBonus:savedHpBonus,worldPosition:{x:playerPos.x,z:playerPos.z},
    openedChests:[...openedChestIds],unlockedWaypoints:[...unlockedWaypointIds],foundOculi:[...foundOculiIds],
    roster:Object.fromEntries(roster.map(c=>[c.id,{owned:c.owned,lv:c.lv,constellation:c.constellation}]))
   }));
@@ -764,7 +769,7 @@ let camYaw=0,camPitch=.42,lastDragAt=0;
 const joy={x:0,y:0,id:null};const keys=new Set();
 
 function newPlayer(){
- return {hp:100,maxHp:100,atk:10,shards:savedMora,kills:0,armor:0};
+ return {hp:100,maxHp:100,atk:10,shards:savedMora,kills:savedKills,armor:0};
 }
 let logLines=[];
 function log(msg,cls=''){logLines.unshift({msg,cls});logLines=logLines.slice(0,3);
@@ -1138,8 +1143,8 @@ ctx.fill();ctx.stroke();ctx.restore();
 }
 
 // ---------- free-roam life: village, NPCs, quests, shop, gathering, fishing ----------
-let herbs=0,fish=0,atkBuffUntil=0;
-let quest=null,questSerial=0;
+let herbs=savedHerbs,fish=savedFish,atkBuffUntil=0;
+let quest=savedQuest,questSerial=savedQuestSerial;
 let toastTimer=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
 clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -1153,13 +1158,13 @@ function questProgress(type){
 if(!quest||quest.type!==type||quest.count>=quest.target)return;
 quest.count++;
 if(quest.count>=quest.target){toast('クエスト達成！村長に報告しよう');sfx.level()}
-renderHud();
+saveAccount();renderHud();
 }
 function newQuest(){
 const types=[{type:'kill',target:5,reward:26},{type:'chest',target:1,reward:22},
 {type:'gather',target:4,reward:20},{type:'fish',target:2,reward:24}];
 const q=types[questSerial++%types.length];
-quest={...q,count:0};
+quest={...q,count:0};saveAccount();
 }
 // village
 const VILLAGE={x:-18,z:16};
@@ -1296,14 +1301,14 @@ const line=npc.lines[npc.lineIdx++%npc.lines.length];
 if(npc.role==='quest'){
 if(quest&&quest.count>=quest.target){
 showDialog(npc.name,'おお、達成してくれたんだね！報酬の◆'+quest.reward+'だよ。',[
-{label:'報酬を受け取る',fn:()=>{const r=quest.reward;p.shards+=r;fate+=2;saveAccount();quest=null;
-toast('クエスト報酬 ◆+'+r+' ✦+2');sfx.level();renderHud()}},
+{label:'報酬を受け取る',fn:()=>{const r=quest.reward;p.shards+=r;fate+=2;quest=null;saveAccount();
+toast('クエスト報酬 モラ +'+r+' ✦+2');sfx.level();renderHud()}},
 {label:'閉じる'}]);
 }else if(quest){
 showDialog(npc.name,line+'\n今の依頼：'+questText(),[{label:'わかった'}]);
 }else{
 showDialog(npc.name,line,[
-{label:'クエストを受ける',fn:()=>{newQuest();toast('クエスト受注：'+questText());sfx.pickup();renderHud()}},
+{label:'クエストを受ける',fn:()=>{newQuest();toast('クエスト受注：'+questText());sfx.pickup();saveAccount();renderHud()}},
 {label:'やめておく'}]);
 }
 }else if(npc.role==='shop'){
@@ -1312,7 +1317,7 @@ showDialog(npc.name,line,[
 }else if(npc.role==='healer'){
 showDialog(npc.name,line,[
 {label:'回復してもらう',fn:()=>{p.hp=p.maxHp;chars.forEach(c=>{if(c.hp>0)c.hp=p.maxHp});
-toast('パーティ全員が回復した');sfx.level();renderHud()}},
+toast('パーティ全員が回復した');sfx.level();saveAccount();renderHud()}},
 {label:'閉じる'}]);
 }else{
 showDialog(npc.name,line,[{label:'ありがとう'}]);
@@ -1321,8 +1326,8 @@ showDialog(npc.name,line,[{label:'ありがとう'}]);
 // shop
 const shopItems=[
 {name:'回復薬',desc:'パーティ全員のHPを全回復',price:18,buy:()=>{p.hp=p.maxHp;chars.forEach(c=>c.hp=p.maxHp)}},
-{name:'攻撃強化',desc:'攻撃力 +1（この探索の間）',price:30,buy:()=>{p.atk+=1}},
-{name:'体力強化',desc:'最大HP +6（全員）',price:30,buy:()=>{p.maxHp+=6;p.hp+=6;chars.forEach(c=>{if(c.hp>0)c.hp+=6})}},
+{name:'攻撃強化',desc:'編成中キャラクターの攻撃力 +1（永続）',price:30,buy:()=>{curChar().atkBonus+=1}},
+{name:'体力強化',desc:'最大HP +6（永続）',price:30,buy:()=>{savedHpBonus+=6;p.maxHp+=6;p.hp+=6;chars.forEach(c=>{if(c.hp>0)c.hp+=6})}},
 {name:'元素エネルギー',desc:'元素爆発ゲージを満タンに',price:14,buy:()=>{burstEnergy=100}}];
 function openShop(){
 const render=()=>{
@@ -1334,7 +1339,7 @@ row.innerHTML='<div><b>'+item.name+'</b><small>'+item.desc+'</small></div>';
 const b=document.createElement('button');b.className='buybtn';
 b.textContent=item.price+' モラで買う';b.disabled=p.shards<item.price;
 b.onclick=()=>{if(p.shards<item.price)return;p.shards-=item.price;item.buy();
-toast(item.name+' を購入した');sfx.pickup();render();renderHud()};
+toast(item.name+' を購入した');sfx.pickup();saveAccount();render();renderHud()};
 row.appendChild(b);box.appendChild(row)}
 };
 render();
@@ -1351,7 +1356,7 @@ function fishingTap(){
 const now=performance.now();
 if(!fishing){startFishing();return}
 if(fishing.state==='bite'){
-fishing=null;fish++;
+fishing=null;fish++;saveAccount();
 toast('🐟 魚を釣った！（所持 '+fish+'）料理や回復に使える');
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1.4,playerPos.z,0x4db8ff,20,3);
 sfx.level();questProgress('fish');renderHud();
@@ -1367,7 +1372,7 @@ toast('🍳 薬草料理完成！全員回復＋攻撃力アップ（60秒）');
 else if(fish>=1){fish--;p.hp=Math.min(p.maxHp,p.hp+12);
 toast('🐟 焼き魚を食べた。HP +12');sfx.pickup()}
 else{toast('材料が足りない（薬草3つ or 魚1匹）🌿'+herbs+' 🐟'+fish);return}
-renderHud();
+saveAccount();renderHud();
 }
 // interactables
 let currentInteract=null;
@@ -1394,7 +1399,7 @@ for(const g of gatherNodes)if(g.ready)
 consider(g.x,g.z,'🌿 薬草を摘む',()=>{
 g.ready=false;g.mesh.visible=false;herbs++;
 toast('🌿 薬草を摘んだ（所持 '+herbs+'）');sfx.pickup();
-questProgress('gather');
+questProgress('gather');saveAccount();
 setTimeout(()=>{g.ready=true;g.mesh.visible=true},25000);
 renderHud()});
 currentInteract=best;
@@ -1624,7 +1629,7 @@ const spots=[['🏠 風車の村',VILLAGE.x,VILLAGE.z+6],['🗿 七天神像',ST
 for(const[label,x,z]of spots){
 const b=document.createElement('button');b.className='menutab';b.textContent=label+'へ移動';
 b.onclick=()=>{playerPos.x=x;playerPos.z=z;playerY=0;vy=0;closeMenu();
-toast(label+'へ移動した');sfx.dash()};
+toast(label+'へ移動した');sfx.dash();saveAccount()};
 row.appendChild(b)}
 body.appendChild(row);
 }else if(menuTab==='quest'){
@@ -2010,18 +2015,18 @@ function respawnAtStatue(){
  saveAccount();renderHud();
 }
 function start(){
- p=newPlayer();p.maxHp=100+(adventureRank-1)*4;p.hp=p.maxHp;
+ p=newPlayer();p.maxHp=100+(adventureRank-1)*4+savedHpBonus;p.hp=p.maxHp;
  roster.forEach(c=>c.hp=p.maxHp);activeChar=0;shield=0;DOMAIN.active=false;
  roster.forEach(c=>c.built.group.visible=false);
  players=chars.map(c=>c.built);player=players[0];player.group.visible=true;
  stamina=staminaMax;burstEnergy=0;skillReadyAt=0;playerY=0;vy=0;
- herbs=0;fish=0;quest=null;fishing=null;hideDialog();awaitingSkill=false;swing=0;logLines=[];
+ fishing=null;hideDialog();awaitingSkill=false;swing=0;logLines=[];
  for(const e of enemies)removeEnemyMesh(e);enemies=[];
  for(const pk of pickups)scene.remove(pk.mesh);pickups=[];
  for(const pr of projectiles)scene.remove(pr.mesh);projectiles=[];
  for(const ef of effects)scene.remove(ef.mesh);effects=[];
  worldRespawns.clear();
- playerPos.x=0;playerPos.z=6;facing=Math.PI;camYaw=0;camPitch=.42;
+ playerPos.x=savedWorldPosition.x;playerPos.z=savedWorldPosition.z;facing=Math.PI;camYaw=0;camPitch=.42;
  $('startOverlay').classList.add('hidden');document.body.classList.remove('pre-start');
  $('attackBtn').disabled=false;
  log('冒険を開始。風渡りの草原を自由に探索しよう。','good');
@@ -2177,7 +2182,7 @@ toast(nightFactor>.5?'朝になった':'夜になった');sfx.pickup()};
 $('villageBtn').onclick=()=>{if(!p||overlaysOpen())return;
 playerPos.x=VILLAGE.x;playerPos.z=VILLAGE.z+6;playerY=0;vy=0;facing=Math.PI;camYaw=0;
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1.4,playerPos.z,0x72e7ef,24,3.4);
-toast('村に戻った');sfx.dash()};
+toast('村に戻った');sfx.dash();saveAccount()};
 $('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'♪':'♫';if(!muted)initAudio()};
 function tryLandscape(){
 try{if(matchMedia('(pointer:coarse)').matches){
@@ -2223,6 +2228,7 @@ let lastT=performance.now();
 function loop(now){
 requestAnimationFrame(loop);
 let dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+if(p&&$('startOverlay').classList.contains('hidden')&&now-lastSaveAt>10000){lastSaveAt=now;saveAccount()}
 if(now<slowUntil)dt*=.22;
 for(const c of clouds){c.position.x+=dt*1.1;if(c.position.x>110)c.position.x=-110}
 updateDayNight(dt);
