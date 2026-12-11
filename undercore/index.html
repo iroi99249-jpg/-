@@ -93,7 +93,7 @@ background:rgba(20,44,66,.85);border:1px solid var(--line);font-family:inherit}
 .choice em{display:block;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.24em;color:var(--cyan);margin:8px 0 4px}
 .choice b{font-size:18px}
 .choice small{display:block;margin-top:8px;font-size:12px;line-height:1.7;color:#c6e4f2}
-body.pre-start .hud,body.pre-start .controls,body.pre-start #minimap,body.pre-start #party{display:none}
+body.pre-start .hud,body.pre-start .controls,body.pre-start #minimap,body.pre-start #party,body.pre-start #compass,body.pre-start #bottomHud,body.pre-start #stamWheel,body.pre-start #waymark,body.pre-start #switchTimer{display:none}
 #rotateOverlay{display:none;z-index:20;background:rgba(5,12,22,.92);text-align:center}
 @media(orientation:portrait) and (max-width:820px){
 body:not(.portrait-ok) #rotateOverlay{display:flex}
@@ -210,7 +210,7 @@ body.photo #topIcons{display:flex}
 background:var(--ink);color:#fff;font-size:17px;backdrop-filter:blur(6px)}
 #menuIcons{position:fixed;left:calc(124px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:5;display:flex;gap:8px}
 body.pre-start #menuIcons,body.pre-start #interactBtn{display:none}
-body.photo .hud,body.photo .controls,body.photo #party,body.photo #minimap,body.photo #menuIcons{display:none!important}
+body.photo .hud,body.photo .controls,body.photo #party,body.photo #minimap,body.photo #menuIcons,body.photo #compass,body.photo #bottomHud,body.photo #stamWheel,body.photo #waymark,body.photo #switchTimer{display:none!important}
 #toast{position:fixed;left:50%;top:14%;max-width:62vw;transform:translate(-50%,-8px);z-index:8;max-width:88vw;
 background:var(--ink);border:1px solid rgba(211,188,142,.6);color:var(--parch);border-radius:999px;
 padding:9px 20px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.3s;text-align:center}
@@ -260,6 +260,71 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 .choice{min-height:96px;padding:10px}
 .choice .icon{font-size:24px}
 }
+/* Astral field HUD and responsive interaction layer */
+:root{--glass:rgba(22,31,42,.72);--paper:#f3e9d2;--accent:#d8c392}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid #fff1b8;outline-offset:3px}
+#statusHud{left:calc(122px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top))!important;width:auto;max-width:220px;padding:8px 12px}
+#statusHud .brand,#statusHud .hpbar,#statusHud .xpbar,#statusHud .stambar,#statusHud #build{display:none}
+#statusHud .statline span:nth-child(2),#statusHud .statline span:nth-child(3){display:none}
+#minimap{width:96px;height:96px;background:#4e7952}
+#compass{position:fixed;left:calc(48px + env(safe-area-inset-left));top:calc(108px + env(safe-area-inset-top));z-index:4;color:#fff8e7;font-size:10px;font-weight:900;text-shadow:0 2px 4px #000;pointer-events:none}
+#compassRose{display:inline-block;color:#ffe8a8;text-shadow:0 0 6px #fff}
+#objective{left:calc(14px + env(safe-area-inset-left));top:calc(220px + env(safe-area-inset-top));transform:none;width:min(245px,32vw);max-width:none;white-space:normal;line-height:1.5;border-left:3px solid var(--gold)}
+#floorHud{top:calc(12px + env(safe-area-inset-top));}
+#enemyHud{left:50%;right:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(320px,45vw);text-align:center;display:none;padding:8px 14px}
+#enemyHud.targeted{display:block;animation:platein .2s ease-out}
+#enemyHud .brand{color:#ffbdc6}
+#enemyDesc{font-size:10px}
+#party{top:calc(72px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));gap:8px}
+#switchTimer{position:fixed;right:calc(18px + env(safe-area-inset-right));top:calc(72px + env(safe-area-inset-top));transform:translateY(-20px);z-index:4;color:#fff2c5;font-size:10px;text-shadow:0 1px 4px #000;pointer-events:none}
+.portrait{width:64px;height:64px;border-radius:15px;background-size:cover!important;backdrop-filter:blur(6px);transition:transform .18s,border-color .18s,filter .18s}
+.portrait.active{transform:translateX(-4px) scale(1.06);box-shadow:0 0 20px #ffe1a188}
+.portrait .php{height:4px;bottom:3px;left:5px;right:5px}
+.portrait .name{position:absolute;left:0;right:0;bottom:10px;font-size:10px;text-shadow:0 1px 5px #000}
+.portrait .burstdot{position:absolute;right:-4px;top:-4px;border-radius:50%;width:13px;height:13px;background:#6a6871;border:1px solid white}
+.portrait .burstdot.ready{background:#ffe792;box-shadow:0 0 12px #ffe792}
+#menuIcons{left:auto;right:calc(14px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));gap:5px}
+#menuIcons .iconbtn{width:38px;height:38px}
+#bottomHud{width:min(380px,36vw);bottom:calc(20px + env(safe-area-inset-bottom));text-align:left;left:50%;padding:8px 14px;border-radius:14px;background:rgba(20,30,38,.46);backdrop-filter:blur(4px)}
+#charNameHud{font-size:14px}#bottomHp{height:8px}#bottomHpText{font-size:10px}
+#stamWheel{left:calc(50% + min(190px,18vw));bottom:calc(28px + env(safe-area-inset-bottom));width:32px;height:32px}
+#actions{right:calc(22px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));gap:8px}
+#actions>div{gap:8px!important}
+.attackbig{width:86px;height:86px;font-size:16px}
+.skillbtn,.dashbtn{position:relative;width:58px;height:58px;border-radius:50%;font-size:10px;overflow:hidden;isolation:isolate}
+.skillbtn::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:conic-gradient(rgba(15,20,26,.62) var(--cd,0%),transparent 0)}
+.skillbtn .cdlabel{position:relative;z-index:1;display:block;font-size:10px;color:#fff}
+#burstBtn.ready{animation:readyglow 1.4s ease-in-out infinite alternate}
+#objective::before{content:"追跡中";display:block;font-size:9px;color:#ffdf9a;letter-spacing:.16em}
+#waymark{position:fixed;z-index:4;left:50%;top:18%;transform:translateX(-50%);color:#fff1bf;font-size:12px;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none;opacity:.9}
+#cutin{position:fixed;z-index:12;left:0;right:0;top:25%;height:112px;display:grid;align-content:center;padding:0 8vw;color:#fff;pointer-events:none;opacity:0;transform:translateX(-30px) skewX(-8deg);background:linear-gradient(100deg,transparent,#1b2730dd 18%,#d8c392cc 50%,#263443dd 82%,transparent);text-shadow:0 2px 8px #111}
+#cutin.show{animation:cutin .95s ease-out both}#cutin b{font-size:clamp(20px,4vw,38px);letter-spacing:.16em}#cutin small{letter-spacing:.4em}
+@keyframes readyglow{to{box-shadow:0 0 30px #ffe792,inset 0 0 18px #fff5b5}}
+@keyframes platein{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes cutin{0%{opacity:0;transform:translateX(-60px) skewX(-8deg)}15%,70%{opacity:1;transform:translateX(0) skewX(-8deg)}100%{opacity:0;transform:translateX(50px) skewX(-8deg)}}
+#startOverlay{overflow:hidden;background:radial-gradient(ellipse at 50% 82%,#fff 0,#eaf0f2 45%,#d5e0e4 100%)}
+#startOverlay:before{content:"";position:absolute;left:50%;bottom:-12vh;width:min(42vw,390px);height:76vh;transform:translateX(-50%);border:2px solid #c4af7b;border-bottom:0;border-radius:48% 48% 0 0;box-shadow:0 0 35px #fff, inset 0 0 55px #fff;animation:doorbreath 4s ease-in-out infinite alternate}
+#doorArch{height:0;border:0;position:relative;margin-bottom:25vh}
+#doorArch:before{content:"";position:absolute;left:50%;top:0;width:6px;height:20vh;transform:translateX(-50%);background:linear-gradient(transparent,#fff,#fff9);filter:blur(8px)}
+#doorArch:after{content:"✧";font-size:54px;top:-5vh;color:#c1a462;text-shadow:0 0 30px #fff}
+#startOverlay .modal{position:relative;z-index:1}
+#startOverlay .modal{max-height:100dvh;overflow:auto;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#savePreview{min-height:24px;color:#8b7a58!important;font-size:12px!important;letter-spacing:.08em}
+@keyframes doorbreath{from{filter:brightness(.9);box-shadow:0 0 22px #fff}to{filter:brightness(1.18);box-shadow:0 0 60px #fff}}
+#menuOverlay .modal{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:0 20px;padding:24px}
+#menuOverlay .kicker,#menuOverlay h2,#menuOverlay #menuMeta{grid-column:1/-1}
+#menuTabs{grid-column:1;grid-row:4;display:flex;flex-direction:column;align-items:stretch;margin:0 0 12px}
+#menuTabs .menutab{text-align:left;border-radius:12px}
+#menuBody{grid-column:2;grid-row:4;min-height:280px;max-height:56dvh;overflow:auto;padding:2px 5px}
+#menuClose{grid-column:1/-1}
+.charcard{min-height:178px;transition:transform .18s,background .18s}
+.charcard:hover{transform:translateY(-3px)}
+#dialog,#shopOverlay .modal,#menuOverlay .modal{backdrop-filter:blur(14px)}
+#toast{z-index:18;border-radius:12px}
+@media(max-width:760px){#menuIcons{left:auto;right:calc(7px + env(safe-area-inset-right))}#menuIcons .iconbtn{width:34px;height:34px}#statusHud{left:calc(104px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top))!important;padding:5px 7px}.statline{font-size:10px}#party{right:calc(7px + env(safe-area-inset-right));top:calc(92px + env(safe-area-inset-top));gap:5px}.portrait{width:48px;height:48px;border-radius:12px}.portrait .name{font-size:8px;bottom:8px}#actions{right:calc(8px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom))}.attackbig{width:70px;height:70px}.skillbtn,.dashbtn{width:48px;height:48px;font-size:9px}#bottomHud{left:50%;width:38vw;bottom:calc(14px + env(safe-area-inset-bottom));padding:5px 8px}#stamWheel{left:calc(50% + 17vw);bottom:calc(18px + env(safe-area-inset-bottom));width:25px;height:25px}#minimap{width:76px;height:76px}#compass{left:calc(32px + env(safe-area-inset-left));top:calc(90px + env(safe-area-inset-top));font-size:8px}#objective{top:calc(166px + env(safe-area-inset-top));width:29vw;font-size:10px}#enemyHud{width:40vw;top:calc(54px + env(safe-area-inset-top));padding:5px 8px}#menuOverlay .modal{grid-template-columns:95px minmax(0,1fr);gap:0 8px;padding:14px}.menutab{padding:7px 8px;font-size:11px}.chargrid{grid-template-columns:repeat(2,minmax(0,1fr))}.charcard{padding:9px;min-height:145px}.charcard .face{font-size:26px}}
+@media(orientation:portrait) and (max-width:820px){#objective{display:block;top:calc(108px + env(safe-area-inset-top));left:calc(86px + env(safe-area-inset-left));width:42vw}#party{top:calc(205px + env(safe-area-inset-top))}#bottomHud{bottom:calc(180px + env(safe-area-inset-bottom));width:48vw}#stamWheel{bottom:calc(148px + env(safe-area-inset-bottom))}#actions{bottom:calc(12px + env(safe-area-inset-bottom))}#enemyHud{top:calc(14px + env(safe-area-inset-top));width:44vw}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -280,24 +345,26 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
   </div>
   <div id="build">風渡りの草原を探索しよう</div>
 </div>
-<canvas id="minimap" width="192" height="192"></canvas>
-<div class="hud panel" id="objective">風渡りの草原を探索しよう</div>
+<canvas id="minimap" width="192" height="192" aria-label="周辺ミニマップ"></canvas>
+<div id="compass" aria-label="方位">N <span id="compassRose">◆</span></div>
+<div class="hud panel" id="objective" aria-live="polite">風渡りの草原を探索しよう</div>
 <div id="party"></div>
-<div class="hud panel" id="floorHud">モンド地方 ・ 風渡りの草原</div>
-<div class="hud panel" id="enemyHud">
+<div id="switchTimer" aria-live="polite"></div>
+<div class="hud panel" id="floorHud">風渡りの草原</div>
+<div class="hud panel" id="enemyHud" aria-live="polite" aria-label="ターゲット情報">
   <div class="brand">敵情報</div>
   <div id="enemyName">索敵中…</div>
   <div class="hpbar"><div id="enemyHpFill" style="background:linear-gradient(90deg,#ff7187,#ffb3c0)"></div></div>
   <div id="enemyDesc">敵影なし。草原を探索しよう。</div>
 </div>
 <div id="menuIcons">
-  <button class="iconbtn" id="menuBtn" title="メニュー">☰</button>
-  <button class="iconbtn" id="photoBtn" title="写真モード">📷</button>
-  <button class="iconbtn" id="timeBtn" title="昼夜切替">🌙</button>
-  <button class="iconbtn" id="villageBtn" title="村へワープ">🏠</button>
-  <button class="iconbtn" id="soundBtn" title="サウンド">♫</button>
+  <button class="iconbtn" id="menuBtn" title="メニュー" aria-label="メニューを開く">☰</button>
+  <button class="iconbtn" id="photoBtn" title="写真モード" aria-label="写真モード">📷</button>
+  <button class="iconbtn" id="timeBtn" title="昼夜切替" aria-label="昼夜を切り替える">🌙</button>
+  <button class="iconbtn" id="villageBtn" title="村へワープ" aria-label="風車の村へ移動">🏠</button>
+  <button class="iconbtn" id="soundBtn" title="サウンド" aria-label="サウンドを切り替える">♫</button>
 </div>
-<div id="topIcons"><button class="iconbtn" id="photoExit">✕</button></div>
+<div id="topIcons"><button class="iconbtn" id="photoExit" aria-label="写真モードを終了">✕</button></div>
 <div id="toast"></div>
 <button id="interactBtn">話す</button>
 <div id="dialog">
@@ -312,19 +379,21 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 </div>
 <div id="stamWheel"></div>
 <div id="banner"></div>
+<div id="waymark" aria-live="polite"><span id="wayarrow">▲</span> <span id="waylabel"></span></div>
+<div id="cutin" aria-hidden="true"><small id="cutinElement">ELEMENT</small><b id="cutinName">冒険者</b></div>
 
 <div class="hud" id="logHud"></div>
 
 <div class="controls" id="joyBase"><div id="joyKnob"></div></div>
 <div class="controls" id="actions">
   <div style="display:flex;align-items:flex-end;gap:10px">
-    <button class="skillbtn" id="burstBtn" style="background:radial-gradient(circle at 35% 30%,#b8862e,#6e4d12)">元素爆発</button>
-    <button class="skillbtn" id="skillBtn" style="background:radial-gradient(circle at 35% 30%,#3d8fa8,#17455c)">元素スキル</button>
+    <button class="skillbtn" id="burstBtn" aria-label="元素爆発 Q" style="background:radial-gradient(circle at 35% 30%,#b8862e,#6e4d12)">爆発<span class="cdlabel">Q · 0%</span></button>
+    <button class="skillbtn" id="skillBtn" aria-label="元素スキル E" style="background:radial-gradient(circle at 35% 30%,#3d8fa8,#17455c)">スキル<span class="cdlabel">E</span></button>
   </div>
   <div style="display:flex;align-items:flex-end;gap:10px">
-    <button class="dashbtn" id="dashBtn">ダッシュ</button>
-    <button class="dashbtn" id="jumpBtn">ジャンプ</button>
-    <button class="attackbig" id="attackBtn" disabled>攻撃</button>
+    <button class="dashbtn" id="dashBtn" aria-label="回避・疾走 Shift">回避</button>
+    <button class="dashbtn" id="jumpBtn" aria-label="ジャンプ・滑空 F">跳躍</button>
+    <button class="attackbig" id="attackBtn" aria-label="通常攻撃 Space、長押しで重撃" disabled>攻撃</button>
   </div>
 </div>
 
@@ -334,8 +403,9 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
     <div class="kicker">AN ORIGINAL FANTASY ADVENTURE</div>
     <h2>星巡る大地</h2>
     <p>風が吹き抜ける草原、古代の遺跡、元素の力を宿す仲間たち。広い世界を旅しながら、七つの元素を組み合わせて戦おう。</p>
-    <p>キャラクターを切り替えて戦うリアルタイムアクションRPG。敵の拠点を攻略し、宝箱や風の瞳を探し、村人の依頼をこなして冒険ランクを上げよう。探索したワープポイントはいつでも利用できます。<br><b>操作：</b>左スティック移動／画面ドラッグでカメラ／攻撃・元素スキル・元素爆発／ジャンプ長押しで滑空／右のキャラアイコンで交代。PCはWASD・Space・E・Q・F・1〜4。<b>横画面推奨</b>。</p>
-    <button class="bigbtn" id="startBtn">タップして開始</button>
+    <p id="savePreview">冒険の記録を確認しています…</p>
+    <p>キャラクターを切り替えて戦うリアルタイムアクションRPG。連続攻撃、重撃、回避、元素反応を使って探索しよう。<br><b>操作：</b>左スティック／WASD、画面ドラッグ／マウスで視点、攻撃タップ／Space・長押しで重撃、E／Qで元素技、Shiftで回避・疾走、Fでジャンプ・滑空、1〜4で交代。</p>
+    <button class="bigbtn" id="startBtn" aria-label="冒険を開始">冒険を始める</button>
     <p style="font-size:11px;letter-spacing:.2em">UNDERCORE ADVENTURE PROJECT</p>
   </div>
 </div>
@@ -403,7 +473,8 @@ thunder(){noiseBurst(.25,.16,3200);tone(90,.25,'sawtooth',.08,40)}};
 // ---------- three setup ----------
 const WORLD_R=54;
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+let qualityScale=matchMedia('(pointer:coarse)').matches?1.25:1.75;
+renderer.setPixelRatio(Math.min(devicePixelRatio,qualityScale));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -411,8 +482,10 @@ $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xbfe3f5,55,150);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,400);
+const cameraGoal=new THREE.Vector3();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight)});
+let qualitySampleAt=performance.now(),qualityFrames=0;
 
 // sky dome (sunset gradient)
 const skyUniforms={uNight:{value:0}};
@@ -590,6 +663,9 @@ const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.17,0),gemMat2);
 gem.position.y=1.18;staffPivot.add(gem);
 const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.55,6),cloakMat);
 arm.position.set(.42,1.08,.05);arm.rotation.z=.5;body.add(arm);
+const limbs=[];
+for(const sx of[-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,.62,6),cloakDarkMat);
+leg.position.set(sx*.2,.12,.02);body.add(leg);limbs.push(leg)}
 const light=new THREE.PointLight(palette.gem??0x72e7ef,5,8,1.8);light.position.y=2;g.add(light);
 // glider wings (shown while gliding)
 const wings=new THREE.Group();
@@ -599,7 +675,7 @@ const w=new THREE.Mesh(new THREE.ConeGeometry(.55,2.1,4),wingMat);
 w.scale.set(1,1,.14);w.position.set(sx*1.15,1.75,-.25);
 w.rotation.z=sx*1.35;wings.add(w)}
 wings.visible=false;body.add(wings);
-return shadowed(g),{group:g,body,staffPivot,gem,wings};
+return shadowed(g),{group:g,body,staffPivot,gem,wings,scarf,tail,limbs,arm};
 }
 function buildEnemyMesh(kind,elite){
 const g=new THREE.Group();
@@ -703,8 +779,10 @@ let savedHerbs=0,savedFish=0,savedQuest=null,savedQuestSerial=0,savedKills=0,sav
 let savedWorldPosition={x:0,z:6},lastSaveAt=0;
 const openedChestIds=new Set(),unlockedWaypointIds=new Set(),foundOculiIds=new Set();
 const worldRespawns=new Map();
-let awaitingSkill=false,attacking=false,nextAttackAt=0,iframesUntil=0,swing=0;
-let dashUntil=0,dashReadyAt=0,dashDir={x:0,z:1};
+let awaitingSkill=false,attacking=false,nextAttackAt=0,iframesUntil=0,swing=0,hurtPoseUntil=0;
+let comboStep=0,comboAt=0,attackHeldAt=0,attackConsumed=false,perfectDodgeUntil=0,lastHudTick=0,lastHudRenderAt=0;
+const skillCooldowns=Object.create(null),skillCooldownDuration=6500;
+let dashUntil=0,dashReadyAt=0,dashDir={x:0,z:1},dashHeld=false;
 let shake=0,started=false;
 const playerPos={x:0,z:6};let facing=Math.PI; // facing -z (into field)
 // party: 3 characters with elements (Genshin-style switching)
@@ -848,7 +926,7 @@ function renderHud(){
  $('atk').textContent=p.atk+curChar().atkBonus;$('shards').textContent=p.shards.toLocaleString();
  $('hpFill').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
  $('xpFill').style.width=clamp(adventureXp/adventureXpNeed*100,0,100)+'%';
- $('floorHud').textContent='モンド地方 ・ 風渡りの草原';
+ $('floorHud').textContent='風渡りの草原';
  $('build').textContent=chars.map(c=>ELEMENTS[c.element].icon+' '+c.name).join('　／　');
  $('stamFill').style.width=clamp(stamina/staminaMax*100,0,100)+'%';
  $('burstFill').style.width=clamp(burstEnergy,0,100)+'%';$('burstBtn').classList.toggle('ready',burstEnergy>=100);
@@ -857,14 +935,19 @@ function renderHud(){
  $('bottomHpText').textContent=Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp+(shield>0?'　🛡'+shield:'');
  $('objective').textContent=questText();renderParty();
  const {enemy:near,dist}=nearestEnemy();
- if(near){
-  $('enemyName').textContent=near.name+(enemies.length>1?' 他'+(enemies.length-1)+'体':'');
+ if(near&&dist<18){
+  $('enemyHud').classList.add('targeted');
+  $('enemyName').textContent=(near.elite?'✦ ':'')+near.name;
   $('enemyHpFill').style.width=clamp(near.hp/near.maxHp*100,0,100)+'%';
-  $('enemyDesc').textContent=near.desc+(near.element?'［'+ELEMENTS[near.element].name+'元素］':'')+' HP '+Math.max(0,Math.ceil(near.hp))+'/'+near.maxHp+'（距離 '+dist.toFixed(0)+'m）';
+  $('enemyDesc').textContent=(near.status&&performance.now()<near.statusUntil?ELEMENTS[near.status].icon+' '+ELEMENTS[near.status].name+'付着　':'')+'体幹 '+Math.ceil(near.poise??100)+'　'+(DOMAIN.active?'秘境 残り '+Math.max(0,DOMAIN.target-DOMAIN.kills)+'体':'周囲 '+enemies.length+'体');
  }else{
+  $('enemyHud').classList.remove('targeted');
   $('enemyName').textContent='近くに敵はいない';$('enemyHpFill').style.width='0%';
   $('enemyDesc').textContent='探索を続けて、敵の拠点を見つけよう。';
  }
+ const counts=Object.create(null);for(const c of chars)counts[c.element]=(counts[c.element]||0)+1;
+ const resonance=Object.entries(counts).find(([,n])=>n>=2);
+ $('build').textContent=resonance?'共鳴 '+ELEMENTS[resonance[0]].name+'：攻撃力 +8%':(Object.keys(counts).length>=4?'風巡り共鳴：疾走消費 -10%':'元素共鳴：異なる元素 '+Object.keys(counts).length+'/4');
 }
 function nearestEnemy(){let best=null,bd=1e9;
 for(const e of enemies){const d=Math.hypot(e.x-playerPos.x,e.z-playerPos.z);
@@ -936,7 +1019,7 @@ function spawnEnemy(manual=false,anchor=null){
   anchorIndex:anchor&&Number.isInteger(anchor.id)?anchor.id:null,domain:!!(anchor&&anchor.domain),
   phase:rand(0,6.28),flashAt:0,hitAt:0,state:'chase',stateUntil:0,nextLungeAt:0,orbHitAt:0,spawnAt:performance.now(),
   element:base.kind==='SLIME'?['fire','water','electro','ice'][Math.floor(Math.random()*4)]:['fire','water','electro','ice',null,null][Math.floor(Math.random()*6)],
-  status:null,statusUntil:0,stunUntil:0};
+  status:null,statusUntil:0,stunUntil:0,poise:100,maxPoise:100,staggerUntil:0,statusReactAt:0};
  e.maxHp=e.hp;
  const built=buildEnemyMesh(e.kind,elite);e.mesh=built.group;e.bar=built.bar;e.barFg=built.fg;
  e.mesh.position.set(x,groundH(x,z),z);
@@ -951,7 +1034,7 @@ function spawnWorldEnemies(){
   if(!enemies.some(e=>e.anchorIndex===i))spawnEnemy(false,{...WORLD_ENEMY_POINTS[i],id:i});
  }
 }
-function removeEnemyMesh(e){scene.remove(e.mesh)}
+function removeEnemyMesh(e){scene.remove(e.mesh);e.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose?.();if(o.material&&!Object.values(MAT).includes(o.material)){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material.dispose?.()}})}
 function killEnemy(e){
  enemies=enemies.filter(x=>x!==e);removeEnemyMesh(e);p.kills++;
  if(Number.isInteger(e.anchorIndex))worldRespawns.set(e.anchorIndex,performance.now()+45000);
@@ -980,6 +1063,7 @@ const now=performance.now();
 if(!element)return damage;
 const cur=(e.status&&now<e.statusUntil)?e.status:null;
 if(!cur||cur===element){e.status=element;e.statusUntil=now+7000;return damage}
+if(now<(e.statusReactAt||0))return damage;
 const key=cur+'+'+element;
 const table={
 'water+fire':['蒸発！',2],'fire+water':['蒸発！',1.5],
@@ -996,6 +1080,7 @@ if(!r&&(key==='dendro+water'||key==='water+dendro'))r=['開花！',1.4];
 if(!r&&(key==='dendro+electro'||key==='electro+dendro'))r=['激化！',1.45];
 e.status=null;e.statusUntil=0;
 if(!r)return damage;
+e.statusReactAt=now+850;
 const gy=groundH(e.x,e.z);
 addFloat(r[0],e.x,gy+2.9,e.z,ELEMENTS[element].color);
 burst(e.x,gy+1.3,e.z,ELEMENTS[element].hex,22,4);
@@ -1026,7 +1111,10 @@ function damageEnemy(e,damage,color,element){
 if(e.kind==='SLIME'&&element&&e.element===element){
 addFloat('免疫',e.x,groundH(e.x,e.z)+2.1,e.z,'#cfe6f5');return}
 damage=applyReaction(e,element,damage);
-e.hp-=damage;e.flashAt=performance.now();
+const now=performance.now();e.hp-=damage;e.flashAt=now;
+const staggerBonus=swing===4?30:swing===5?48:swing===6?42:(e.statusReactAt>now?20:0);
+e.poise=Math.max(0,e.poise-(damage*.7+staggerBonus));
+if(e.poise<=0){e.staggerUntil=now+850;e.stunUntil=Math.max(e.stunUntil,now+520);e.poise=e.maxPoise;addFloat('怯み！',e.x,groundH(e.x,e.z)+2.7,e.z,'#ffe9a8');burst(e.x,groundH(e.x,e.z)+1,e.z,0xffe9a8,12,2.8)}
 burstEnergy=Math.min(100,burstEnergy+3);
 addFloat('-'+damage,e.x,groundH(e.x,e.z)+2.1,e.z,color||'#dffcff');
 burst(e.x,groundH(e.x,e.z)+1.1,e.z,element?ELEMENTS[element].hex:0xaef7ff,8,2.6);
@@ -1050,13 +1138,13 @@ mesh.position.set(x,y,z);
 mesh.rotation.y=dir+Math.PI/2;mesh.rotation.z=-Math.PI*.08;
 mesh.scale.setScalar(heavy?1.5:1.15);
 scene.add(mesh);
-effects.push({mesh,t0:performance.now(),life:230,type:'slash'});
+effects.push({mesh,t0:performance.now(),life:230,type:'slash',ownedMaterial:true});
 }
 function addRingEffect(x,y,z){
 const mesh=new THREE.Mesh(new THREE.TorusGeometry(1,.09,6,40),
 new THREE.MeshBasicMaterial({color:0xaef7ff,transparent:true,opacity:.9}));
 mesh.rotation.x=Math.PI/2;mesh.position.set(x,y+.5,z);scene.add(mesh);
-effects.push({mesh,t0:performance.now(),life:430,type:'ring'});
+effects.push({mesh,t0:performance.now(),life:430,type:'ring',ownedGeometry:true,ownedMaterial:true});
 }
 function addBoltEffect(x,y,z){
 const pts=[];let bx=x,bz=z;
@@ -1065,7 +1153,7 @@ bx=x+rand(-.7,.7)*(i<5?1:0);bz=z+rand(-.7,.7)*(i<5?1:0)}
 const geo=new THREE.BufferGeometry().setFromPoints(pts);
 const mesh=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xfff7ae,transparent:true,opacity:1}));
 scene.add(mesh);
-effects.push({mesh,t0:performance.now(),life:300,type:'bolt'});
+effects.push({mesh,t0:performance.now(),life:300,type:'bolt',ownedGeometry:true,ownedMaterial:true});
 }
 // ---------- party switching ----------
 function renderParty(){
@@ -1076,7 +1164,8 @@ box.innerHTML='';
 chars.forEach((c,i)=>{
 const b=document.createElement('button');b.className='portrait';
 b.style.background='radial-gradient(circle at 35% 30%,'+ELEMENTS[c.element].color+',#223)';
-b.innerHTML='<span class="key">'+(i+1)+'</span>'+c.face+'<br>'+c.name+'<span class="elem">'+ELEMENTS[c.element].icon+'</span><span class="php"><i></i></span>';
+ b.setAttribute('aria-label',(i+1)+' '+c.name+' '+ELEMENTS[c.element].name+'、HP '+Math.ceil(c.hp)+'、交代');
+ b.innerHTML='<span class="key">'+(i+1)+'</span><span style="font-size:21px">'+c.face+'</span><span class="name">'+c.name+'</span><span class="elem">'+ELEMENTS[c.element].icon+'</span><span class="burstdot"></span><span class="php"><i></i></span>';
 b.onclick=()=>switchChar(i);
 box.appendChild(b)});
 }
@@ -1085,6 +1174,7 @@ const b=box.children[i];if(!b)return;
 const hp=i===activeChar&&p?p.hp:c.hp;
 b.classList.toggle('active',i===activeChar);
 b.classList.toggle('dead',hp<=0);
+ b.querySelector('.burstdot')?.classList.toggle('ready',burstEnergy>=100&&i===activeChar);
 const bar=b.querySelector('.php i');
 if(bar)bar.style.width=clamp(hp/(p?p.maxHp:30)*100,0,100)+'%';
 });
@@ -1100,7 +1190,10 @@ player.group.visible=false;
 player=players[i];player.group.visible=true;
 player.group.position.set(playerPos.x,groundH(playerPos.x,playerPos.z)+playerY,playerPos.z);
 player.group.rotation.y=facing;
-burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1.4,playerPos.z,ELEMENTS[chars[i].element].hex,20,3.2);
+const el=chars[i].element,gy=groundH(playerPos.x,playerPos.z);
+burst(playerPos.x,gy+1.4,playerPos.z,ELEMENTS[el].hex,25,3.7);addRingEffect(playerPos.x,gy,playerPos.z);
+for(const e of [...enemies])if(Math.hypot(e.x-playerPos.x,e.z-playerPos.z)<3.2)damageEnemy(e,Math.round(p.atk*.9+curChar().atkBonus),ELEMENTS[el].color,el);
+player.staffPivot.userData.switchAt=now;
 sfx.dash();
 log(chars[i].name+' に交代！（'+ELEMENTS[chars[i].element].name+'元素）','good');
 renderHud();
@@ -1166,7 +1259,7 @@ function updateWorldPoints(now){
   w.orb.rotation.y+=.02;w.orb.position.y=3.3+Math.sin(now/700)*.16;
   if(!w.active&&Math.hypot(playerPos.x-w.x,playerPos.z-w.z)<3){
    w.active=true;unlockedWaypointIds.add(w.id);saveAccount();
-   w.orb.material=new THREE.MeshStandardMaterial({color:0x72e7ef,emissive:0x2b93a8,emissiveIntensity:1.6,flatShading:true});
+   const oldOrbMaterial=w.orb.material;w.orb.material=new THREE.MeshStandardMaterial({color:0x72e7ef,emissive:0x2b93a8,emissiveIntensity:1.6,flatShading:true});oldOrbMaterial.dispose();
    w.light.intensity=9;
    for(const c of chars)c.hp=Math.max(c.hp,p.maxHp*.6);
    p.hp=p.maxHp;showBanner('ワープポイント解放');
@@ -1218,6 +1311,18 @@ if(!quest)return '自由探索：村・釣り・宝箱・採取、好きに遊�
 const names={kill:'敵を討伐',chest:'宝箱を開ける',gather:'薬草を採取',fish:'魚を釣る'};
 return 'クエスト：'+names[quest.type]+' '+Math.min(quest.count,quest.target)+'/'+quest.target+
 (quest.count>=quest.target?'（村長に報告！）':'');
+}
+function updateWaymark(){
+let tx=null,tz=null,label='';
+if(quest){if(quest.type==='kill'&&enemies.length){const e=nearestEnemy().enemy;tx=e.x;tz=e.z;label='敵 '+e.name}
+else if(quest.count>=quest.target){tx=VILLAGE.x;tz=VILLAGE.z;label='村長へ報告'}
+else if(quest.type==='chest'){const c=chests.filter(v=>!v.opened).sort((a,b)=>Math.hypot(a.x-playerPos.x,a.z-playerPos.z)-Math.hypot(b.x-playerPos.x,b.z-playerPos.z))[0];if(c){tx=c.x;tz=c.z;label='宝箱'}}
+else if(quest.type==='fish'){tx=POND.x;tz=POND.z;label='湖の釣り場'}
+else{tx=VILLAGE.x;tz=VILLAGE.z;label='村の採取地'}}
+if(tx===null){const w=waypoints.find(v=>!v.active);if(w){tx=w.x;tz=w.z;label='ワープポイント'}else{const c=chests.filter(v=>!v.opened).sort((a,b)=>Math.hypot(a.x-playerPos.x,a.z-playerPos.z)-Math.hypot(b.x-playerPos.x,b.z-playerPos.z))[0];if(c){tx=c.x;tz=c.z;label='未発見の宝箱'}}}
+if(tx===null){$('waylabel').textContent='';return}
+const dx=tx-playerPos.x,dz=tz-playerPos.z,world=Math.atan2(dx,-dz),relative=world-camYaw;
+const dist=Math.round(Math.hypot(dx,dz));$('waylabel').textContent=label+'　'+dist+'m';$('wayarrow').style.transform='rotate('+relative+'rad)';
 }
 function questProgress(type){
 if(!quest||quest.type!==type||quest.count>=quest.target)return;
@@ -1635,6 +1740,10 @@ $('menuMeta').textContent='モラ '+(p?p.shards:0)+'　✦ 祈願アイテム '+
 const body=$('menuBody');body.innerHTML='';
 if(menuTab==='chars'){
 $('menuTitle').textContent='キャラクター（最大4人）';
+const resonanceCounts=Object.create(null);chars.forEach(c=>resonanceCounts[c.element]=(resonanceCounts[c.element]||0)+1);
+const resonance=Object.entries(resonanceCounts).filter(([,n])=>n>=2).map(([el])=>ELEMENTS[el].name+'共鳴：攻撃力 +8%');
+if(!resonance.length&&Object.keys(resonanceCounts).length>=4)resonance.push('風巡り共鳴：疾走スタミナ消費 -10%');
+const resInfo=document.createElement('p');resInfo.textContent='編成共鳴：'+(resonance.join(' ／ ')||'元素の異なる仲間 '+Object.keys(resonanceCounts).length+'/4');body.appendChild(resInfo);
 const grid=document.createElement('div');grid.className='chargrid';
 for(const c of roster){
 const card=document.createElement('button');
@@ -1643,6 +1752,7 @@ card.innerHTML='<span class="face">'+c.face+'</span><b>'+c.name+'</b>'+
 '<span class="stars">'+'★'.repeat(c.rarity)+'</span>'+
 '<small>'+ELEMENTS[c.element].icon+' '+ELEMENTS[c.element].name+'元素　Lv'+c.lv+
 (c.constellation?'　命ノ星座 '+c.constellation+'凸':'')+'</small>'+
+'<small>★'+c.rarity+'　命ノ星座 '+c.constellation+'　'+(c.owned?'HP '+Math.ceil(c.hp)+' / '+(p?p.maxHp:100):'未加入')+'</small>'+
 '<small>'+(c.owned?(partyIds.includes(c.id)?'編成中（タップで外す）':'タップで編成'):'祈願で解放')+'</small>';
 card.onclick=()=>{
 if(!c.owned){toast(c.name+' は祈願で解放しよう');return}
@@ -1801,34 +1911,44 @@ ctx.fill();ctx.stroke();ctx.restore();
 }
 
 // ---------- combat ----------
-function overlaysOpen(){return !$('startOverlay').classList.contains('hidden')}
+function overlaysOpen(){return !$('startOverlay').classList.contains('hidden')||!$('menuOverlay').classList.contains('hidden')||!$('shopOverlay').classList.contains('hidden')||dialogOpen||document.body.classList.contains('photo')}
 function playerAttack(){
 const now=performance.now();
 if(!p||p.hp<=0||awaitingSkill||now<nextAttackAt||overlaysOpen())return;
-nextAttackAt=now+360;swing=(swing+1)%3;const heavy=swing===0;
+const heavy=attackHeldAt&&now-attackHeldAt>360;
+if(heavy){if(stamina<18){log('重撃にはスタミナが必要','bad');attackConsumed=true;return}stamina-=18;stamRegenAt=now+600;comboStep=0;swing=5;nextAttackAt=now+760}
+else{comboStep=now-comboAt>1150?1:comboStep%4+1;comboAt=now;swing=comboStep;nextAttackAt=now+([290,310,350,520][comboStep-1])}
+attackConsumed=true;
 const{enemy:near,dist}=nearestEnemy();
 if(near&&dist<=4.2)facing=Math.atan2(near.x-playerPos.x,near.z-playerPos.z);
 const gy=groundH(playerPos.x,playerPos.z);
-addSlashEffect(playerPos.x+Math.sin(facing)*1.5,gy+1.25+playerY,playerPos.z+Math.cos(facing)*1.5,facing,heavy);
+const plunge=playerY>1.2&&!heavy;
+if(plunge){swing=6;nextAttackAt=now+780;playerY=Math.max(.3,playerY);vy=-19;burst(playerPos.x,gy+.5,playerPos.z,ELEMENTS[curChar().element].hex,20,3.4)}
+const slashDir=facing+(plunge?0:heavy?.3:[-.22,.12,.4,-.08][Math.max(0,comboStep-1)]);
+addSlashEffect(playerPos.x+Math.sin(slashDir)*(plunge?1.05:1.5),gy+1.25+playerY,playerPos.z+Math.cos(slashDir)*(plunge?1.05:1.5),slashDir,heavy||plunge);
 const atkElement=curChar().element;
 player.staffPivot.userData.swingAt=now;
+player.staffPivot.userData.attackAt=now;
 const lastFx=effects[effects.length-1];if(lastFx&&lastFx.mesh.material)lastFx.mesh.material.color.set(ELEMENTS[curChar().element].hex);
 sfx.slash();
-const range=heavy?3.4:2.9;
+const range=plunge?4.8:heavy?3.8:[2.8,3.1,3.4,4.1][Math.max(0,comboStep-1)];
 const hits=enemies.filter(e=>{
 const dx=e.x-playerPos.x,dz=e.z-playerPos.z,d=Math.hypot(dx,dz);
 if(d>range)return false;if(d<1.4)return true;
 let diff=Math.abs(Math.atan2(dx,dz)-facing);
 if(diff>Math.PI)diff=2*Math.PI-diff;
-return diff<=(heavy?1.6:1.3)});
+return diff<=(heavy||plunge?1.85:[1.12,1.18,1.3,1.65][Math.max(0,comboStep-1)])});
 for(const e of hits){
-const damage=Math.round((p.atk+curChar().atkBonus+(performance.now()<atkBuffUntil?2:0))*(heavy?1.5:1));
+const resonanceCount=chars.filter(c=>c.element===curChar().element).length;
+const resonanceBonus=resonanceCount>=2?1.08:(new Set(chars.map(c=>c.element)).size>=4?1.06:1);
+const scale=plunge?2.1:heavy?1.85:[.85,1,1.15,1.55][Math.max(0,comboStep-1)];
+const damage=Math.round((p.atk+curChar().atkBonus+(performance.now()<atkBuffUntil?2:0))*scale*resonanceBonus);
 sfx.hit();
-const kb=(heavy?2.4:1.5)*(e.kind==='IRON WRAITH'?.25:1);
+const kb=(plunge?3.1:heavy?2.8:[1.05,1.2,1.6,2.3][Math.max(0,comboStep-1)])*(e.kind==='IRON WRAITH'?.25:1);
 e.x+=Math.sin(facing)*kb;e.z+=Math.cos(facing)*kb;
 damageEnemy(e,damage,ELEMENTS[atkElement].color,atkElement);
 }
-if(hits.length&&heavy)shake=Math.max(shake,.3);
+if(hits.length&&(heavy||plunge))shake=Math.max(shake,.3);
 renderHud();
 }
 function tryDash(){
@@ -1839,6 +1959,7 @@ const mv=moveVector();
 dashDir=(mv.x||mv.z)?{x:mv.x,z:mv.z}:{x:Math.sin(facing),z:Math.cos(facing)};
 facing=Math.atan2(dashDir.x,dashDir.z);
 dashUntil=now+265;dashReadyAt=now+1500;
+if(enemies.some(e=>e.state==='windup'||(e.hitAt>now&&e.hitAt-now<360))){perfectDodgeUntil=now+650;slowUntil=now+420;showBanner('完美回避');toast('PERFECT DODGE');burst(playerPos.x,groundH(playerPos.x,playerPos.z)+1,playerPos.z,0xfff1b8,18,3.8)}
 iframesUntil=Math.max(iframesUntil,now+300);
 sfx.dash();
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+.7,playerPos.z,0x72e7ef,12,2.2);
@@ -1848,7 +1969,7 @@ let incoming=Math.max(1,e.atk-p.armor);
 if(shield>0){const absorbed=Math.min(shield,incoming);shield-=absorbed;incoming-=absorbed;
 addFloat('🛡-'+absorbed,playerPos.x,groundH(playerPos.x,playerPos.z)+2.8,playerPos.z,'#e8c05f');
 if(incoming<=0){iframesUntil=now+500;renderHud();return}}
-p.hp-=incoming;iframesUntil=now+950;shake=Math.max(shake,.45);
+p.hp-=incoming;hurtPoseUntil=now+380;iframesUntil=now+950;shake=Math.max(shake,.45);
 const dx=playerPos.x-e.x,dz=playerPos.z-e.z,d=Math.hypot(dx,dz)||1;
 playerPos.x+=dx/d*1.1;playerPos.z+=dz/d*1.1;
 addFloat('-'+incoming,playerPos.x,groundH(playerPos.x,playerPos.z)+2.5,playerPos.z,'#ffb3c0');
@@ -1908,8 +2029,9 @@ const baseScale=e.elite?1.32:1;
 e.mesh.scale.setScalar(baseScale*(0.4+0.6*spawnScale));
 const flashing=now-e.flashAt<130||e.state==='windup';
 e.mesh.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&o!==e.barFg){
-if(o.userData.baseEmissive===undefined)o.userData.baseEmissive=o.material.emissive.getHex();
-o.material=o.material;}});
+if(o.userData.baseEmissive===undefined){o.userData.baseEmissive=o.material.emissive.getHex();o.userData.baseEmissiveIntensity=o.material.emissiveIntensity}
+const hitFlash=now-e.flashAt<130;o.material.emissive.setHex(hitFlash?0xffffff:o.userData.baseEmissive);o.material.emissiveIntensity=hitFlash?Math.max(1,o.userData.baseEmissiveIntensity):o.userData.baseEmissiveIntensity;
+}});
 if(e.state==='windup'&&Math.random()<.5)burst(e.x,gy+1.4,e.z,0xff5d73,2,1.2);
 if(e.statusRing){const st=(e.status&&now<e.statusUntil)?e.status:null;
 e.statusRing.visible=!!st;
@@ -1952,7 +2074,7 @@ sfx.pickup();saveAccount();renderHud();return false}
 return true});
 effects=effects.filter(ef=>{
 const k=(now-ef.t0)/ef.life;
-if(k>=1){scene.remove(ef.mesh);return false}
+if(k>=1){scene.remove(ef.mesh);if(ef.ownedGeometry)ef.mesh.geometry?.dispose();if(ef.ownedMaterial)ef.mesh.material?.dispose();return false}
 if(ef.type==='slash'){ef.mesh.material.opacity=.95*(1-k);
 ef.mesh.scale.multiplyScalar(1+dt*2.2)}
 else if(ef.type==='ring'){const s=.6+k*5.2;ef.mesh.scale.set(s,s,s);
@@ -1965,13 +2087,20 @@ $('stamWheel').style.background='conic-gradient(#ffd47b '+(clamp(stamina/stamina
 $('stamWheel').style.opacity=stamina>=staminaMax?0:1;
 $('burstFill').style.width=clamp(burstEnergy,0,100)+'%';
 $('burstBtn').classList.toggle('ready',burstEnergy>=100);
-const skillLeft=Math.max(0,(skillReadyAt-now)/1000);
-$('skillBtn').classList.toggle('cooling',skillLeft>0);
-$('skillBtn').textContent=skillLeft>0?'スキル '+skillLeft.toFixed(0):'元素スキル';
+if(now-lastHudTick>110){lastHudTick=now;
+const cdLeft=Math.max(0,((skillCooldowns[curChar().id]||0)-now)/1000),cdPct=clamp(cdLeft/(skillCooldownDuration/1000),0,1);
+$('skillBtn').classList.toggle('cooling',cdLeft>0);$('skillBtn').style.setProperty('--cd',(cdPct*100)+'%');$('skillBtn').querySelector('.cdlabel').textContent=cdLeft>0?cdLeft.toFixed(1)+'s':'E · READY';
+$('burstBtn').querySelector('.cdlabel').textContent=Math.floor(burstEnergy)+' / 100';
+$('switchTimer').textContent=now<switchReadyAt?'交代 '+((switchReadyAt-now)/1000).toFixed(1)+'s':'';
+$('stamFill').style.width=clamp(stamina/staminaMax*100,0,100)+'%';
+$('stamWheel').style.background='conic-gradient(#ffd47b '+(clamp(stamina/staminaMax,0,1)*360)+'deg,rgba(255,255,255,.25) 0)';$('stamWheel').style.opacity=stamina>=staminaMax?0:1;
+updateWaymark();$('compassRose').style.transform='rotate('+(-camYaw*180/Math.PI)+'deg)';
+}
 updateWorldPoints(now);
 updateInteract(now);
 updateGenshinWorld(now);
-$('dashBtn').classList.toggle('cooling',now<dashReadyAt);$('dashBtn').classList.toggle('cooling',now<dashReadyAt);
+if(now-lastHudRenderAt>420){lastHudRenderAt=now;renderHud()}
+$('dashBtn').classList.toggle('cooling',now<dashReadyAt);
 // Respawn field enemies at their original camps after a cooldown.
 for(const [id,at] of worldRespawns){
  if(now>=at&&!enemies.some(e=>e.anchorIndex===id)){
@@ -1997,20 +2126,21 @@ return{x:fx*(-ny)+rx*nx,z:fz*(-ny)+rz*nx,mag:Math.min(1,mag)};
 let walkPhase=0;
 function stepMovement(dt,now){
 const mv=moveVector();
-const dashing=now<dashUntil;
+const dashing=now<dashUntil||(dashHeld&&mv.mag>.1&&stamina>0);
 let vx=0,vz=0,speed=0;
-if(dashing){vx=dashDir.x;vz=dashDir.z;speed=22}
+if(dashing){vx=mv.mag>.1?mv.x:dashDir.x;vz=mv.mag>.1?mv.z:dashDir.z;speed=dashHeld?11.8:22;if(dashHeld){stamina=Math.max(0,stamina-dt*17);stamRegenAt=now+500}}
 else if(mv.mag>0){vx=mv.x;vz=mv.z;speed=7.4*mv.mag;
 const inPond=Math.hypot(playerPos.x-POND.x,playerPos.z-POND.z)<POND.r-0.6;
 if(inPond&&playerY===0){speed*=.52;
 stamina=Math.max(0,stamina-dt*8);stamRegenAt=now+600;
 if(Math.random()<.25)burst(playerPos.x,groundH(playerPos.x,playerPos.z)+.35,playerPos.z,0x9fd8ff,3,1.4);
 if(stamina<=0){p.hp=Math.max(1,p.hp-dt*2);renderHud()}}
-if(mv.mag>.92&&stamina>1){speed*=1.42;stamina=Math.max(0,stamina-dt*13);stamRegenAt=now+700}}
+if(mv.mag>.92&&stamina>1){speed*=1.42;const windRes=new Set(chars.map(c=>c.element)).size>=4?.9:1;stamina=Math.max(0,stamina-dt*13*windRes);stamRegenAt=now+700}}
 if(speed>0){
 playerPos.x+=vx*speed*dt;playerPos.z+=vz*speed*dt;
 if(!dashing)facing=Math.atan2(vx,vz);
 walkPhase+=dt*speed*1.55;
+if(!dashing&&playerY===0&&Math.random()<.12)burst(playerPos.x,groundH(playerPos.x,playerPos.z)+.12,playerPos.z,0xd8ecff,2,1.1);
 if(dashing&&Math.random()<.8)
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+.6,playerPos.z,0x72e7ef,2,1);
 // gentle auto-camera behind movement (unless user just dragged)
@@ -2050,15 +2180,24 @@ let fd=facing-player.group.rotation.y;
 while(fd>Math.PI)fd-=Math.PI*2;
 while(fd<-Math.PI)fd+=Math.PI*2;
 player.group.rotation.y+=fd*Math.min(1,dt*14);
-player.body.rotation.x=speed>0?.1:0;
+player.body.rotation.x=(speed>0 ? .1 : 0)+(now<dashUntil ? .18 : 0);
 player.body.rotation.z=speed>0?Math.sin(walkPhase)*.06:0;
+player.limbs.forEach((leg,i)=>{leg.rotation.x=speed>0?Math.sin(walkPhase+(i?Math.PI:0))*.68:Math.sin(now/850+(i?Math.PI:0))*.035});
+player.scarf.rotation.z=Math.sin(now/150+(speed>0?walkPhase:0))*.11;
+player.tail.rotation.x=.35+Math.sin(now/130+(speed>0?walkPhase:0))*.24;
+const attackAt=player.staffPivot.userData.attackAt||0,attackPhase=(now-attackAt)/460;
+if(attackPhase>=0&&attackPhase<1)player.body.rotation.z+=Math.sin(attackPhase*Math.PI)*.28;
+if(now<hurtPoseUntil)player.body.rotation.x=-.32;
+const skillAt=player.staffPivot.userData.skillAt||0,skillPhase=(now-skillAt)/420,switchAt=player.staffPivot.userData.switchAt||0,switchPhase=(now-switchAt)/320;
+if(skillPhase>=0&&skillPhase<1)player.body.rotation.x+=Math.sin(skillPhase*Math.PI)*-.12;
+player.staffPivot.rotation.z=(skillPhase>=0&&skillPhase<1?Math.sin(skillPhase*Math.PI)*.45:0)+(switchPhase>=0&&switchPhase<1?Math.sin(switchPhase*Math.PI)*.7:0);
 // staff swing animation
 const sw=player.staffPivot.userData.swingAt||0,sk=(now-sw)/300;
 if(sk<1)player.staffPivot.rotation.x=-2.1*Math.sin(sk*Math.PI);
 else player.staffPivot.rotation.x=Math.sin(now/700)*.08;
 player.gem.rotation.y+=dt*3;
 }
-function updateCamera(dt){
+function updateCamera(dt,now){
 const dist=innerWidth<760&&innerHeight>innerWidth?13.5:11.5;
 const hd=dist*Math.cos(camPitch),h=dist*Math.sin(camPitch)+1.6;
 const gy=groundH(playerPos.x,playerPos.z);
@@ -2073,8 +2212,12 @@ if(!blocked)break;
 cx+=(playerPos.x-cx)*.18;cz+=(playerPos.z-cz)*.18;cy+=(gy+2.6-cy)*.18;
 }
 if(shake>0){cx+=rand(-1,1)*shake*.35;cy+=rand(-1,1)*shake*.3;cz+=rand(-1,1)*shake*.35;
-shake=Math.max(0,shake-dt*2.2)}
-camera.position.set(cx,cy,cz);
+shake=Math.max(0,shake-dt*(matchMedia('(prefers-reduced-motion: reduce)').matches?4:2.2))}
+cameraGoal.set(cx,cy,cz);
+camera.position.lerp(cameraGoal,1-Math.exp(-dt*7.5));
+const attackAt=player?.staffPivot?.userData?.attackAt||0;
+const zoom=(now-attackAt<180)?2:0,desiredFov=58+(now<dashUntil||dashHeld?5:0)-zoom;
+const oldFov=camera.fov;camera.fov+= (desiredFov-camera.fov)*Math.min(1,dt*4);if(Math.abs(camera.fov-oldFov)>.02)camera.updateProjectionMatrix();
 camera.lookAt(playerPos.x,gy+1.7,playerPos.z);
 sun.position.set(playerPos.x-38,gy+42,playerPos.z-26);
 sun.target.position.set(playerPos.x,gy,playerPos.z);
@@ -2093,12 +2236,12 @@ function start(){
  roster.forEach(c=>c.hp=p.maxHp);activeChar=0;shield=0;DOMAIN.active=false;
  roster.forEach(c=>c.built.group.visible=false);
  players=chars.map(c=>c.built);player=players[0];player.group.visible=true;
- stamina=staminaMax;burstEnergy=0;skillReadyAt=0;playerY=0;vy=0;
+ stamina=staminaMax;burstEnergy=0;skillReadyAt=0;for(const id of Object.keys(skillCooldowns))delete skillCooldowns[id];playerY=0;vy=0;
  fishing=null;hideDialog();awaitingSkill=false;swing=0;logLines=[];
  for(const e of enemies)removeEnemyMesh(e);enemies=[];
  for(const pk of pickups)scene.remove(pk.mesh);pickups=[];
  for(const pr of projectiles)scene.remove(pr.mesh);projectiles=[];
- for(const ef of effects)scene.remove(ef.mesh);effects=[];
+ for(const ef of effects){scene.remove(ef.mesh);if(ef.ownedGeometry)ef.mesh.geometry?.dispose();if(ef.ownedMaterial)ef.mesh.material?.dispose()}effects=[];
  worldRespawns.clear();
  playerPos.x=savedWorldPosition.x;playerPos.z=savedWorldPosition.z;facing=Math.PI;camYaw=0;camPitch=.42;
  $('startOverlay').classList.add('hidden');document.body.classList.remove('pre-start');
@@ -2111,8 +2254,9 @@ function start(){
 // ---------- elemental skill & burst ----------
 function elementalSkill(){
 const now=performance.now();
-if(!p||p.hp<=0||awaitingSkill||overlaysOpen()||now<skillReadyAt)return;
-skillReadyAt=now+6000;
+const id=curChar()?.id,readyAt=skillCooldowns[id]||0;
+if(!p||p.hp<=0||awaitingSkill||overlaysOpen()||now<readyAt)return;
+skillCooldowns[id]=now+skillCooldownDuration;skillReadyAt=skillCooldowns[id];player.staffPivot.userData.skillAt=now;
 const el=curChar().element,gy=groundH(playerPos.x,playerPos.z);
 burstEnergy=Math.min(100,burstEnergy+10);
 if(el==='fire'){
@@ -2187,6 +2331,7 @@ if(burstEnergy<100){log('元素エネルギーが足りない（'+Math.floor(bur
 burstEnergy=0;
 const el=curChar().element,gy=groundH(playerPos.x,playerPos.z);
 slowUntil=now+850;shake=Math.max(shake,.7);
+const cut=$('cutin');$('cutinName').textContent=curChar().name;$('cutinElement').textContent=ELEMENTS[el].name+' ELEMENT';cut.classList.remove('show');void cut.offsetWidth;cut.classList.add('show');
 showBanner(curChar().name+'・元素爆発！');
 addRingEffect(playerPos.x,gy,playerPos.z);
 setTimeout(()=>addRingEffect(playerPos.x,gy,playerPos.z),180);
@@ -2235,10 +2380,12 @@ renderer.domElement.addEventListener('pointerup',dragEnd);
 renderer.domElement.addEventListener('pointercancel',dragEnd);
 // buttons
 const atkBtn=$('attackBtn');
-atkBtn.addEventListener('pointerdown',e=>{e.preventDefault();attacking=true;playerAttack()});
-for(const ev of['pointerup','pointercancel','pointerleave'])
-atkBtn.addEventListener(ev,()=>attacking=false);
-$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();tryDash()});
+let attackPressTimer=null;
+atkBtn.addEventListener('pointerdown',e=>{e.preventDefault();attackHeldAt=performance.now();attackConsumed=false;clearTimeout(attackPressTimer);attackPressTimer=setTimeout(()=>{if(attackHeldAt&&!attackConsumed){playerAttack();attackHeldAt=0}},390)});
+for(const ev of['pointerup','pointercancel','pointerleave'])atkBtn.addEventListener(ev,()=>{clearTimeout(attackPressTimer);if(attackHeldAt&&!attackConsumed){attackHeldAt=0;playerAttack()}else attackHeldAt=0});
+let dashHoldTimer=null;
+$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();tryDash();dashHeld=false;clearTimeout(dashHoldTimer);dashHoldTimer=setTimeout(()=>{dashHeld=true},240)});
+for(const ev of['pointerup','pointercancel','pointerleave'])$('dashBtn').addEventListener(ev,()=>{clearTimeout(dashHoldTimer);dashHeld=false});
 $('skillBtn').addEventListener('pointerdown',e=>{e.preventDefault();elementalSkill()});
 $('burstBtn').addEventListener('pointerdown',e=>{e.preventDefault();elementalBurst()});
 const jumpBtn=$('jumpBtn');
@@ -2266,6 +2413,7 @@ if(screen.orientation&&screen.orientation.lock)
 screen.orientation.lock('landscape').catch(()=>{});
 }}catch(_){}
 }
+$('savePreview').textContent=(()=>{try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return '新しい冒険を始めましょう';const members=Array.isArray(s.partyIds)?s.partyIds.map(id=>roster.find(c=>c.id===id)?.name).filter(Boolean).join(' ・ '):'';return '冒険ランク '+saveInteger(s.adventureRank,1,1,10000)+'　｜　編成 '+(members||'旅人')}catch(_){return 'セーブデータを確認できません。新しい冒険を始めます'}})();
 $('startBtn').onclick=()=>{initAudio();tryLandscape();start()};
 $('rotateOk').onclick=()=>document.body.classList.add('portrait-ok');
 addEventListener('keydown',e=>{
@@ -2274,8 +2422,8 @@ if(k==='w'||k==='arrowup')keys.add('up');
 if(k==='s'||k==='arrowdown')keys.add('down');
 if(k==='a'||k==='arrowleft')keys.add('left');
 if(k==='d'||k==='arrowright')keys.add('right');
-if(e.key===' '){e.preventDefault();if(!e.repeat){attacking=true;playerAttack()}}
-if(e.key==='Shift'&&!e.repeat)tryDash();
+if(e.key===' '){e.preventDefault();if(!e.repeat){attackHeldAt=performance.now();attackConsumed=false;clearTimeout(attackPressTimer);attackPressTimer=setTimeout(()=>{if(attackHeldAt&&!attackConsumed){playerAttack();attackHeldAt=0}},390)}}
+if(e.key==='Shift'&&!e.repeat){tryDash();dashHeld=false;clearTimeout(dashHoldTimer);dashHoldTimer=setTimeout(()=>{dashHeld=true},240)}
 if(k==='e'&&!e.repeat)elementalSkill();
 if(k==='q'&&!e.repeat)elementalBurst();
 if(k==='f'&&!e.repeat){jumpHeld=true;tryJump()}
@@ -2289,7 +2437,8 @@ if(k==='w'||k==='arrowup')keys.delete('up');
 if(k==='s'||k==='arrowdown')keys.delete('down');
 if(k==='a'||k==='arrowleft')keys.delete('left');
 if(k==='d'||k==='arrowright')keys.delete('right');
-if(e.key===' ')attacking=false;
+if(e.key===' '){clearTimeout(attackPressTimer);if(attackHeldAt&&!attackConsumed){attackHeldAt=0;playerAttack()}else attackHeldAt=0;attacking=false}
+if(e.key==='Shift'){clearTimeout(dashHoldTimer);dashHeld=false}
 if(k==='f')jumpHeld=false;
 });
 
@@ -2309,6 +2458,10 @@ document.addEventListener('visibilitychange',()=>{
 function loop(now){
 requestAnimationFrame(loop);
 let dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+qualityFrames++;
+if(now-qualitySampleAt>2500){const fps=qualityFrames*1000/(now-qualitySampleAt);qualitySampleAt=now;qualityFrames=0;
+if(fps<32&&qualityScale>.85){qualityScale=Math.max(.85,qualityScale-.2);renderer.setPixelRatio(Math.min(devicePixelRatio,qualityScale));renderer.setSize(innerWidth,innerHeight)}
+else if(fps>54&&qualityScale<1.75){qualityScale=Math.min(1.75,qualityScale+.1);renderer.setPixelRatio(Math.min(devicePixelRatio,qualityScale));renderer.setSize(innerWidth,innerHeight)}}
 if(p&&$('startOverlay').classList.contains('hidden')&&now-lastSaveAt>10000){lastSaveAt=now;saveAccount()}
 if(now<slowUntil)dt*=.22;
 for(const c of clouds){c.position.x+=dt*1.1;if(c.position.x>110)c.position.x=-110}
@@ -2330,7 +2483,7 @@ for(const e of enemies){e.bar.quaternion.copy(camera.quaternion)}
 drawMinimap(now);
 updateParticles(now);
 updateFloats(now);
-updateCamera(dt);
+updateCamera(dt,now);
 renderer.render(scene,camera);
 }
 requestAnimationFrame(loop);
