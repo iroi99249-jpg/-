@@ -58,9 +58,9 @@ background:radial-gradient(circle at 35% 30%,rgba(38,110,130,.95),rgba(16,48,66,
 color:#fff;font-size:11px;font-weight:800;box-shadow:0 10px 28px #0008}
 .dashbtn.cooling{opacity:.35}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
-background:rgba(5,12,22,.55);padding:18px}
+background:rgba(5,12,22,.34);padding:18px}
 .overlay.hidden{display:none}
-.modal{width:min(720px,94vw);max-height:94dvh;overflow:auto;background:linear-gradient(160deg,rgba(16,36,56,.96),rgba(8,18,32,.96));
+.modal{width:min(620px,94vw);max-height:94dvh;overflow:auto;background:linear-gradient(160deg,rgba(16,36,56,.96),rgba(8,18,32,.96));
 border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 30px 80px #000a}
 .modal .kicker{font-size:11px;font-weight:900;letter-spacing:.3em;color:var(--cyan)}
 .modal h2{font-size:34px;margin:8px 0 6px;letter-spacing:.06em}
@@ -75,6 +75,7 @@ background:rgba(20,44,66,.85);border:1px solid var(--line);font-family:inherit}
 .choice em{display:block;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.24em;color:var(--cyan);margin:8px 0 4px}
 .choice b{font-size:18px}
 .choice small{display:block;margin-top:8px;font-size:12px;line-height:1.7;color:#c6e4f2}
+body.pre-start .hud,body.pre-start .controls,body.pre-start #comboHud{display:none}
 #rotateOverlay{display:none;z-index:20;background:rgba(5,12,22,.92);text-align:center}
 @media(orientation:portrait) and (max-width:820px){
 body:not(.portrait-ok) #rotateOverlay{display:flex}
@@ -110,7 +111,7 @@ body:not(.portrait-ok) #rotateOverlay{display:flex}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 </head>
-<body>
+<body class="pre-start">
 <div id="game"></div>
 
 <div class="hud panel" id="statusHud">
@@ -235,10 +236,10 @@ const skills=[
 ];
 const skillIcons={edge:'🗡',vamp:'🩸',shell:'🛡',surge:'⚡',scavenge:'◆',focus:'◎',pulse:'💚',echo:'〰',breaker:'🔨',medic:'✚',fortune:'🍀',counter:'↩',wave:'🌊',nova:'🌀',thunder:'🌩',orbs:'🔮',boots:'👢','reward-heal':'💧','reward-shard':'◆','reward-atk':'🗡'};
 const enemyTypes=[
-{kind:'CAVE CRAWLER',desc:'草むらを這う高速の捕食者。',hp:9,atk:3,shard:3,speed:3.4},
-{kind:'HOLLOW STALKER',desc:'溜めてから一気に突進してくる影。',hp:12,atk:4,shard:4,speed:2.7},
+{kind:'CAVE CRAWLER',desc:'草むらを這う高速の捕食者。',hp:9,atk:3,shard:3,speed:3.0},
+{kind:'HOLLOW STALKER',desc:'溜めてから一気に突進してくる影。',hp:12,atk:4,shard:4,speed:2.4},
 {kind:'IRON WRAITH',desc:'吹き飛ばない重装甲の亡霊。',hp:20,atk:5,shard:6,speed:2.0},
-{kind:'ABYSSAL MITE',desc:'深層から這い出した異形。',hp:11,atk:3,shard:4,speed:3.0}
+{kind:'ABYSSAL MITE',desc:'深層から這い出した異形。',hp:11,atk:3,shard:4,speed:2.6}
 ];
 
 // ---------- three setup ----------
@@ -736,14 +737,14 @@ if(!p||p.hp<=0||awaitingSkill||now<dashReadyAt||overlaysOpen())return;
 const mv=moveVector();
 dashDir=(mv.x||mv.z)?{x:mv.x,z:mv.z}:{x:Math.sin(facing),z:Math.cos(facing)};
 facing=Math.atan2(dashDir.x,dashDir.z);
-dashUntil=now+215;dashReadyAt=now+1500*p.dashCdMul;
+dashUntil=now+265;dashReadyAt=now+1500*p.dashCdMul;
 iframesUntil=Math.max(iframesUntil,now+300);
 sfx.dash();
 burst(playerPos.x,groundH(playerPos.x,playerPos.z)+.7,playerPos.z,0x72e7ef,12,2.2);
 }
 function hurtPlayer(e,now){
 const incoming=Math.max(1,e.atk-p.armor);
-p.hp-=incoming;iframesUntil=now+800;shake=Math.max(shake,.45);
+p.hp-=incoming;iframesUntil=now+950;shake=Math.max(shake,.45);
 const dx=playerPos.x-e.x,dz=playerPos.z-e.z,d=Math.hypot(dx,dz)||1;
 playerPos.x+=dx/d*1.1;playerPos.z+=dz/d*1.1;
 addFloat('-'+incoming,playerPos.x,groundH(playerPos.x,playerPos.z)+2.5,playerPos.z,'#ffb3c0');
@@ -795,8 +796,8 @@ if(e.state==='windup'&&Math.random()<.5)burst(e.x,gy+1.4,e.z,0xff5d73,2,1.2);
 e.bar.quaternion.copy(camera.quaternion);
 e.barFg.scale.x=clamp(e.hp/e.maxHp,0,1);
 e.barFg.position.x=-(1-clamp(e.hp/e.maxHp,0,1))*.5;
-if(d<1.45&&now-e.spawnAt>380&&now>=e.hitAt&&now>=iframesUntil&&p.hp>0){
-e.hitAt=now+1000;hurtPlayer(e,now);
+if(d<1.3&&now-e.spawnAt>380&&now>=e.hitAt&&now>=iframesUntil&&p.hp>0){
+e.hitAt=now+1250;hurtPlayer(e,now);
 }
 }
 }
@@ -858,8 +859,8 @@ $('comboHud').textContent=combo>=2?combo+' COMBO':'';
 $('dashBtn').classList.toggle('cooling',now<dashReadyAt);
 // spawning
 spawnTimer-=dt;
-const cap=Math.min(8,3+p.floor);
-if(spawnTimer<=0){spawnTimer=Math.max(1.7,3.3-p.floor*.18);
+const cap=Math.min(8,2+p.floor);
+if(spawnTimer<=0){spawnTimer=Math.max(1.9,3.8-p.floor*.2);
 if(enemies.length<cap)spawnEnemy()}
 }
 
@@ -882,7 +883,7 @@ function stepMovement(dt,now){
 const mv=moveVector();
 const dashing=now<dashUntil;
 let vx=0,vz=0,speed=0;
-if(dashing){vx=dashDir.x;vz=dashDir.z;speed=21}
+if(dashing){vx=dashDir.x;vz=dashDir.z;speed=22}
 else if(mv.mag>0){vx=mv.x;vz=mv.z;speed=7.4*p.speedMul*mv.mag}
 if(speed>0){
 playerPos.x+=vx*speed*dt;playerPos.z+=vz*speed*dt;
@@ -927,6 +928,13 @@ const gy=groundH(playerPos.x,playerPos.z);
 let cx=playerPos.x+Math.sin(camYaw)*hd;
 let cz=playerPos.z+Math.cos(camYaw)*hd;
 let cy=Math.max(gy+h,groundH(cx,cz)+1.7);
+for(let i=0;i<10;i++){
+let blocked=false;
+for(const c of colliders){
+if(Math.hypot(cx-c.x,cz-c.z)<2.0&&cy<groundH(c.x,c.z)+5.6){blocked=true;break}}
+if(!blocked)break;
+cx+=(playerPos.x-cx)*.18;cz+=(playerPos.z-cz)*.18;cy+=(gy+2.6-cy)*.18;
+}
 if(shake>0){cx+=rand(-1,1)*shake*.35;cy+=rand(-1,1)*shake*.3;cz+=rand(-1,1)*shake*.35;
 shake=Math.max(0,shake-dt*2.2)}
 camera.position.set(cx,cy,cz);
@@ -981,6 +989,7 @@ for(const pr of projectiles)scene.remove(pr.mesh);projectiles=[];
 for(const ef of effects)scene.remove(ef.mesh);effects=[];
 playerPos.x=0;playerPos.z=6;facing=Math.PI;camYaw=0;camPitch=.42;
 $('startOverlay').classList.add('hidden');
+document.body.classList.remove('pre-start');
 $('endOverlay').classList.add('hidden');
 $('attackBtn').disabled=false;
 log('探索開始。夕暮れの草原へ足を踏み入れた。','good');
