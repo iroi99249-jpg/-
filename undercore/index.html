@@ -29,7 +29,7 @@ font-size:12px;font-weight:900;letter-spacing:.2em;color:#dffcff;white-space:now
 #enemyHud .brand{font-size:9px;letter-spacing:.14em;white-space:nowrap;overflow:hidden;color:var(--red)}
 #enemyName{font-weight:900;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #enemyDesc{font-size:11px;color:#c6e4f2;margin-top:2px;line-height:1.5}
-#logHud{left:50%;bottom:calc(66px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,52vw);
+#logHud{left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,52vw);
 text-align:center;font-size:11px;line-height:1.6;color:#dff3ff;text-shadow:0 1px 6px #000;pointer-events:none}
 #logHud .bad{color:#ffb3c0}#logHud .good{color:#a2f5cf}
 #banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);z-index:5;
@@ -93,7 +93,7 @@ background:rgba(20,44,66,.85);border:1px solid var(--line);font-family:inherit}
 .choice em{display:block;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.24em;color:var(--cyan);margin:8px 0 4px}
 .choice b{font-size:18px}
 .choice small{display:block;margin-top:8px;font-size:12px;line-height:1.7;color:#c6e4f2}
-body.pre-start .hud,body.pre-start .controls,body.pre-start #minimap,body.pre-start #party,body.pre-start #compass,body.pre-start #bottomHud,body.pre-start #stamWheel,body.pre-start #waymark,body.pre-start #switchTimer{display:none}
+body.pre-start .hud,body.pre-start .controls,body.pre-start #minimap,body.pre-start #party,body.pre-start #compass,body.pre-start #bottomHud,body.pre-start #stamWheel,body.pre-start #waymark,body.pre-start #switchTimer{display:none!important}
 #rotateOverlay{display:none;z-index:20;background:rgba(5,12,22,.92);text-align:center}
 @media(orientation:portrait) and (max-width:820px){
 body:not(.portrait-ok) #rotateOverlay{display:flex}
@@ -248,7 +248,7 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
 #floorHud{padding:4px 12px}
 #enemyHud{padding:7px 10px;width:min(220px,36vw)}
 #enemyDesc{display:none}
-#logHud{bottom:calc(6px + env(safe-area-inset-bottom));font-size:10px}
+#logHud{bottom:calc(78px + env(safe-area-inset-bottom));font-size:10px}
 #joyBase{width:112px;height:112px}
 .attackbig{width:84px;height:84px}
 .pill{padding:7px 13px;font-size:12px}
