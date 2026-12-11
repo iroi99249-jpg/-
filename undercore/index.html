@@ -1,72 +1,141 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d16"><title>UNDERCORE — DESCEND INTO THE UNKNOWN</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060b14">
+<title>UNDERCORE — DESCEND INTO THE UNKNOWN</title>
 <style>
-:root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--panel2:#142238;--line:#263c54;--cyan:#72e7ef;--mint:#a2f5cf;--text:#e7f1fb;--muted:#8ca1b7;--red:#ff7187;--gold:#ffd47b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#193552 0,transparent 46%),var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-button{font:inherit;color:inherit;border:1px solid var(--line);background:#142338;border-radius:12px;padding:11px 15px;cursor:pointer;transition:.16s}button:hover{border-color:var(--cyan);transform:translateY(-1px)}button:disabled{opacity:.35;cursor:not-allowed;transform:none}
-.app{max-width:1180px;margin:auto;padding:22px 20px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.brand{letter-spacing:.32em;font-size:13px;color:var(--cyan);font-weight:800}.brand small{display:block;color:var(--muted);letter-spacing:.18em;font-size:9px;margin-top:3px}.topright{display:flex;gap:9px;align-items:center}.chip{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:99px;letter-spacing:.08em}
-.hero{display:flex;justify-content:space-between;align-items:end;margin:18px 0 16px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.24em;font-weight:800}.hero h1{font-size:clamp(26px,5vw,46px);letter-spacing:.08em;margin:5px 0 0}.hero p{color:var(--muted);margin:5px 0 0;font-size:13px}
-.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.8fr);gap:16px}.panel{background:linear-gradient(145deg,rgba(20,34,56,.97),rgba(12,21,35,.97));border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 55px #0003}.panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelhead strong{font-size:12px;letter-spacing:.18em}.panelhead span{font-size:11px;color:var(--muted)}
-.dungeon{padding:14px;position:relative}.scene{width:100%;aspect-ratio:1.75;min-height:260px;max-height:440px;display:block;border-radius:12px;border:1px solid #2a4056;background:#091321}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.controls button{flex:1;min-width:100px}.primary{background:linear-gradient(120deg,#1a6577,#1d4e69);border-color:#4fb9c9;color:white;font-weight:750}.danger{border-color:#6e3546;background:#301c2a}.movegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.movegrid button{padding:8px}.movegrid button:first-child{grid-column:2}.movegrid button:nth-child(2){grid-column:1;grid-row:2}.movegrid button:nth-child(3){grid-column:2;grid-row:2}.movegrid button:nth-child(4){grid-column:3;grid-row:2}
-.touchrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:2px 4px}
-.joystick{position:relative;width:128px;height:128px;flex:0 0 auto;border-radius:50%;border:1px solid #33506b;background:radial-gradient(circle,#16283d 0 33%,#0d1a29 34% 67%,#132539 68%);box-shadow:inset 0 0 0 10px #0a1624,0 10px 28px #0006;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.joystick:before,.joystick:after{content:"";position:absolute;background:#2a435c;left:50%;top:50%}
+:root{color-scheme:dark;--cyan:#72e7ef;--mint:#a2f5cf;--text:#e7f1fb;--muted:#93a9bf;--red:#ff7187;--gold:#ffd47b;--glass:rgba(10,20,34,.72);--line:rgba(114,231,239,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#060b14;color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+#scene{position:fixed;inset:0;width:100%;height:100dvh;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.38;cursor:not-allowed}
+.hidden{display:none!important}
+.hud{position:fixed;z-index:3;pointer-events:none}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);box-shadow:0 10px 30px #0007}
+#statusHud{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));padding:10px 12px;width:min(248px,52vw)}
+.brand{letter-spacing:.3em;font-size:11px;color:var(--cyan);font-weight:800}
+.brand small{display:block;color:var(--muted);letter-spacing:.16em;font-size:8px;margin-top:1px}
+.hpbar{height:12px;border-radius:99px;background:#1b2a3d;border:1px solid #33506b;overflow:hidden;margin:8px 0 4px}
+.hpbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2ee6a8,#a2f5cf);transition:width .25s}
+.hpbar.low i{background:linear-gradient(90deg,#ff5d73,#ffb199)}
+.statline{display:flex;gap:10px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.statline b{color:var(--text);font-size:13px;font-variant-numeric:tabular-nums}
+#build{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.skilltag{font-size:9px;background:rgba(21,43,60,.9);border:1px solid #31596b;color:#a9eaf0;padding:2px 7px;border-radius:99px}
+.empty{font-size:10px;color:var(--muted)}
+#floorHud{top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;padding:6px 14px}
+#floorLabel{font-size:12px;letter-spacing:.22em;font-weight:800;color:var(--cyan)}
+#runLabel{font-size:9px;letter-spacing:.18em;color:var(--muted)}
+#enemyHud{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:10px 12px;width:min(232px,44vw)}
+.enemyrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#enemyName{font-weight:800;font-size:13px;letter-spacing:.04em}
+#enemyState{color:var(--red);font-size:9px;letter-spacing:.16em;font-weight:800}
+.ebar{height:9px;border-radius:99px;background:#263348;overflow:hidden;margin-top:7px}
+.ebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e65e75,#ff9c8f);transition:width .2s}
+#enemyDesc{font-size:10px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+#logHud{left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(430px,52vw);text-align:center;font-size:11px;color:#c6d8ea;text-shadow:0 1px 6px #000}
+#log div{padding:1px 0;opacity:.95}
+#log div:nth-child(2){opacity:.65}
+#log div:nth-child(3){opacity:.4}
+#log div:nth-child(n+4){display:none}
+#log .good{color:var(--mint)}
+#log .bad{color:#ff9aa9}
+#moveControls{position:fixed;inset:0;z-index:4;pointer-events:none}
+.joystick{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;border:1px solid rgba(114,231,239,.4);background:radial-gradient(circle,rgba(22,40,61,.55) 0 33%,rgba(13,26,41,.45) 34% 67%,rgba(19,37,57,.55) 68%);box-shadow:inset 0 0 0 10px rgba(10,22,36,.5),0 10px 28px #0008;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto}
+.joystick:before,.joystick:after{content:"";position:absolute;background:rgba(114,231,239,.25);left:50%;top:50%}
 .joystick:before{width:76%;height:1px;transform:translate(-50%,-50%)}
 .joystick:after{width:1px;height:76%;transform:translate(-50%,-50%)}
-.joyknob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9f8fc,#4fb9c9 55%,#1d6d7d);box-shadow:0 6px 18px #0009,inset 0 -4px 10px #0005;pointer-events:none;z-index:1}
+.joyknob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9f8fc,#4fb9c9 55%,#1d6d7d);box-shadow:0 6px 18px #0009,inset 0 -4px 10px #0005;pointer-events:none;z-index:1}
 .joystick.active{border-color:var(--cyan)}
-.joystick.active .joyknob{box-shadow:0 4px 14px #0009,0 0 22px #72e7ef66}
-.touchhint{color:var(--muted);font-size:12px;text-align:center;line-height:1.7}
-.touchhint b{color:var(--text);font-size:13px}
-.attackbig{width:96px;height:96px;flex:0 0 auto;border-radius:50%;border:1px solid #8a4a5c;background:radial-gradient(circle at 35% 30%,#7c3247,#451c2b 70%);font-size:17px;font-weight:800;letter-spacing:.14em;box-shadow:0 10px 28px #0006;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.attackbig:not(:disabled){border-color:var(--red);box-shadow:0 10px 28px #0006,0 0 20px #ff718744}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px;border-top:1px solid var(--line)}.stat{background:#0c1726;padding:9px 10px;border-radius:10px}.stat label{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em}.stat b{font-size:18px;font-variant-numeric:tabular-nums}
-.side{display:flex;flex-direction:column;gap:14px}.side .panel{padding-bottom:12px}.sidehead{padding:14px 16px 10px;display:flex;justify-content:space-between}.sidehead strong{font-size:11px;letter-spacing:.16em}.sidehead span{font-size:10px;color:var(--muted)}
-.enemy{margin:0 14px;background:#0b1726;border:1px solid #32455a;border-radius:12px;padding:13px}.enemyrow{display:flex;justify-content:space-between;align-items:center}.enemyname{font-weight:750}.enemytype{color:var(--red);font-size:10px;letter-spacing:.12em}.bar{height:7px;border-radius:8px;background:#263348;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e65e75,#ff9c8f);transition:width .2s}.enemy p{font-size:11px;color:var(--muted);margin:8px 0 0}
-.log{margin:0 14px;padding:10px;background:#091321;border-radius:10px;min-height:100px;max-height:150px;overflow:auto;font-size:11px;color:var(--muted)}.log div{padding:3px 0;border-bottom:1px solid #16263a}.log .good{color:var(--mint)}.log .bad{color:#ff9aa9}
-.build{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}.skilltag{font-size:10px;background:#152b3c;border:1px solid #31596b;color:#a9eaf0;padding:5px 8px;border-radius:99px}.empty{font-size:12px;color:var(--muted);padding:4px 14px}
-.overlay{position:fixed;inset:0;background:#030811dd;backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px;z-index:4}.modal{width:min(720px,100%);background:linear-gradient(145deg,#172942,#0c1625);border:1px solid #3c657b;border-radius:20px;padding:22px;box-shadow:0 25px 100px #0009}.modal h2{margin:4px 0 5px;font-size:25px}.modal p{color:var(--muted);font-size:13px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.choice{text-align:left;min-height:140px;background:#101e30;padding:14px}.choice em{display:block;color:var(--cyan);font-style:normal;font-size:10px;letter-spacing:.16em}.choice b{display:block;margin:12px 0 6px;font-size:16px}.choice small{color:var(--muted);line-height:1.5}
-.start{display:flex;justify-content:space-between;gap:20px;align-items:center}.startcopy{max-width:500px}.startcopy h2{font-size:28px;letter-spacing:.08em;margin:8px 0}.startcopy p{color:var(--muted);font-size:13px}.startvisual{font-size:68px;color:var(--cyan);text-shadow:0 0 40px #72e7ef66}
-.footer{margin-top:16px;text-align:center;color:#61788e;font-size:10px;letter-spacing:.12em}
-.hidden{display:none!important}
-@media(max-width:760px){.app{padding:15px 12px 28px}.layout{grid-template-columns:1fr}.hero{align-items:start}.hero p{max-width:250px}.scene{aspect-ratio:1.25;min-height:245px}.stats{grid-template-columns:repeat(4,1fr)}.stat{padding:8px}.stat b{font-size:16px}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}.choices{grid-template-columns:1fr}.choice{min-height:auto}.startvisual{display:none}.topright .chip:nth-child(2){display:none}}
-@media(max-width:420px){.joystick{width:118px;height:118px}.attackbig{width:88px;height:88px}.touchhint{display:none}.side{grid-template-columns:1fr}.side .panel:first-child{grid-column:auto}.stats{gap:5px;padding:9px}.stat label{font-size:8px}.stat b{font-size:15px}.hero h1{font-size:28px}}
+.joystick.active .joyknob{box-shadow:0 4px 14px #0009,0 0 24px #72e7ef77}
+.actions{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.actions button{pointer-events:auto;user-select:none;-webkit-user-select:none}
+.pill{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(8px);border-radius:99px;padding:9px 16px;font-size:13px;font-weight:700;touch-action:manipulation}
+.pill.primary{border-color:#4fb9c9;background:linear-gradient(120deg,rgba(26,101,119,.9),rgba(29,78,105,.9));color:#fff}
+.attackbig{width:98px;height:98px;border-radius:50%;border:1px solid #8a4a5c;background:radial-gradient(circle at 35% 30%,rgba(124,50,71,.95),rgba(69,28,43,.95) 70%);font-size:17px;font-weight:800;letter-spacing:.14em;box-shadow:0 10px 28px #0008;touch-action:manipulation}
+.attackbig:not(:disabled){border-color:var(--red);box-shadow:0 10px 28px #0008,0 0 24px #ff718766}
+.overlay{position:fixed;inset:0;background:rgba(3,8,17,.82);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px;z-index:6}
+.modal{width:min(720px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(145deg,#172942,#0c1625);border:1px solid #3c657b;border-radius:20px;padding:24px;box-shadow:0 25px 100px #0009}
+.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.24em;font-weight:800}
+.modal h2{margin:6px 0 6px;font-size:28px;letter-spacing:.06em}
+.modal p{color:var(--muted);font-size:13px}
+.bigbtn{border:1px solid #4fb9c9;background:linear-gradient(120deg,#1a6577,#1d4e69);color:#fff;font-weight:800;border-radius:14px;padding:14px 22px;font-size:16px;margin-top:14px}
+.startvisual{font-size:76px;color:var(--cyan);text-shadow:0 0 44px #72e7ef66;text-align:center;line-height:1.1}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.choice{text-align:left;min-height:140px;background:#101e30;border:1px solid var(--line);border-radius:14px;padding:14px}
+.choice:hover{border-color:var(--cyan)}
+.choice em{display:block;color:var(--cyan);font-style:normal;font-size:10px;letter-spacing:.16em}
+.choice b{display:block;margin:12px 0 6px;font-size:16px}
+.choice small{color:var(--muted);line-height:1.5}
+@media(max-width:760px){
+  #floorHud{display:none}
+  #statusHud{width:min(210px,50vw);padding:8px 10px}
+  #enemyHud{width:min(190px,44vw);padding:8px 10px}
+  #enemyDesc{display:none}
+  #logHud{width:44vw;bottom:calc(158px + env(safe-area-inset-bottom));font-size:10px}
+  .choices{grid-template-columns:1fr}
+  .choice{min-height:auto}
+  .startvisual{font-size:54px}
+}
+@media(max-width:420px){
+  .joystick{width:122px;height:122px}
+  .attackbig{width:90px;height:90px}
+  .brand small{display:none}
+}
 </style>
 </head>
 <body>
-<div class="app">
-<header class="top"><div class="brand">UNDERCORE<small>DESCEND INTO THE UNKNOWN</small></div><div class="topright"><span class="chip">PROTOTYPE 0.1</span><span class="chip">SOLO EXPEDITION</span></div></header>
-<section class="hero"><div><div class="eyebrow">ROGUELITE EXPLORATION</div><h1>THE DEEP AWAITS.</h1><p>潜るたびに変わる。選ぶたびに強くなる。</p></div><div class="chip" id="runLabel">NO ACTIVE RUN</div></section>
-<div class="layout">
-<main class="panel">
-<div class="panelhead"><strong>01 / DUNGEON VIEW</strong><span id="floorLabel">未探索</span></div>
-<div class="dungeon">
-<canvas class="scene" id="scene" width="840" height="480" aria-label="ダンジョンマップ"></canvas>
-<div class="controls" id="actionControls"><button class="primary" id="exploreBtn">探索する</button><button id="restBtn" disabled>回復する</button></div>
-<div class="touchrow hidden" id="moveControls"><div class="joystick" id="joystick" role="application" aria-label="移動ジョイスティック"><div class="joyknob" id="joyKnob"></div></div><div class="touchhint"><b>左スティックで移動</b><br>傾けるほど速く進む<br>PCはWASD／矢印キー長押し</div><button class="attackbig" id="attackBtn" disabled>攻撃</button></div>
+<canvas id="scene" aria-label="ダンジョンマップ"></canvas>
+<div class="hud panel" id="statusHud">
+  <div class="brand">UNDERCORE<small>DESCEND INTO THE UNKNOWN</small></div>
+  <div class="hpbar" id="hpBarWrap"><i id="hpBar"></i></div>
+  <div class="statline"><span>HP <b id="hp">—</b></span><span>攻撃 <b id="atk">—</b></span><span>階層 <b id="floor">—</b></span><span>◆ <b id="shards">—</b></span></div>
+  <div id="build"><span class="empty">スキル未獲得</span></div>
 </div>
-<div class="stats">
-<div class="stat"><label>VITALITY</label><b id="hp">—</b></div><div class="stat"><label>ATTACK</label><b id="atk">—</b></div><div class="stat"><label>FLOOR</label><b id="floor">—</b></div><div class="stat"><label>SHARDS</label><b id="shards">—</b></div>
+<div class="hud panel" id="floorHud"><div id="floorLabel">未探索</div><div id="runLabel">NO ACTIVE RUN</div></div>
+<div class="hud panel" id="enemyHud">
+  <div class="enemyrow"><span id="enemyName">反応なし</span><span id="enemyState">STANDBY</span></div>
+  <div class="ebar"><i id="enemyBar"></i></div>
+  <p id="enemyDesc">探索を開始すると敵性反応を検知します。</p>
 </div>
-</main>
-<aside class="side">
-<section class="panel"><div class="sidehead"><strong>02 / THREAT SCAN</strong><span>HOSTILE</span></div><div class="enemy" id="enemyBox"><div class="enemyrow"><span class="enemyname" id="enemyName">反応なし</span><span class="enemytype" id="enemyState">STANDBY</span></div><div class="bar"><i id="enemyBar" style="width:0"></i></div><p id="enemyDesc">探索を開始すると敵性反応を検知します。</p></div></section>
-<section class="panel"><div class="sidehead"><strong>03 / BUILD MATRIX</strong><span id="skillCount">0 SKILLS</span></div><div class="build" id="build"><div class="empty">スキル未獲得</div></div></section>
-<section class="panel"><div class="sidehead"><strong>04 / FIELD LOG</strong><span>LIVE</span></div><div class="log" id="log"><div>システム待機中。探索を開始してください。</div></div></section>
-</aside>
+<div class="hud" id="logHud"><div id="log"><div>システム待機中。探索を開始してください。</div></div></div>
+<div id="moveControls" class="hidden">
+  <div class="joystick" id="joystick" role="application" aria-label="移動ジョイスティック"><div class="joyknob" id="joyKnob"></div></div>
+  <div class="actions">
+    <button class="pill primary" id="exploreBtn">探索する</button>
+    <button class="pill" id="restBtn" disabled>回復する</button>
+    <button class="attackbig" id="attackBtn" disabled>攻撃</button>
+  </div>
 </div>
-<div class="footer">UNDERCORE // EVERY DESCENT WRITES A DIFFERENT STORY</div>
-</div>
-<div class="overlay" id="startOverlay"><div class="modal"><div class="start"><div class="startcopy"><div class="eyebrow">UNKNOWN ZONE / ENTRY POINT</div><h2>UNDERCORE</h2><p>地下深層に眠る未知の領域を探索せよ。敵を倒し、スキルを選び、自分だけのビルドを組み上げる。倒れれば探索は終了する。次の潜行は、また違う姿になる。</p><button class="primary" id="startBtn">潜行を開始する　→</button></div><div class="startvisual">⌁</div></div></div></div>
-<div class="overlay hidden" id="skillOverlay"><div class="modal"><div class="eyebrow">NEW ABILITY DETECTED</div><h2>スキルを選択</h2><p>今回の探索に持ち込めるのは、選んだ力だけ。</p><div class="choices" id="choices"></div></div></div>
-<div class="overlay hidden" id="endOverlay"><div class="modal"><div class="eyebrow">EXPEDITION REPORT</div><h2 id="endTitle">潜行終了</h2><p id="endText"></p><button class="primary" id="againBtn">もう一度潜る　→</button></div></div>
+<div class="overlay" id="startOverlay"><div class="modal">
+  <div class="startvisual">⌁</div>
+  <div class="eyebrow">UNKNOWN ZONE / ENTRY POINT</div>
+  <h2>UNDERCORE</h2>
+  <p>地下深層に眠る未知の領域を探索せよ。左スティックで進み、敵を倒し、スキルを選んで自分だけのビルドを組み上げる。倒れれば探索は終了する。次の潜行は、また違う姿になる。</p>
+  <p>操作：左ジョイスティックで移動／右の丸ボタンで攻撃（PCはWASD・矢印キー長押し、Spaceで攻撃）</p>
+  <button class="bigbtn" id="startBtn">潜行を開始する　→</button>
+</div></div>
+<div class="overlay hidden" id="skillOverlay"><div class="modal">
+  <div class="eyebrow">NEW ABILITY DETECTED</div>
+  <h2>スキルを選択</h2>
+  <p>今回の探索に持ち込めるのは、選んだ力だけ。<span id="skillCount"></span></p>
+  <div class="choices" id="choices"></div>
+</div></div>
+<div class="overlay hidden" id="endOverlay"><div class="modal">
+  <div class="eyebrow">EXPEDITION REPORT</div>
+  <h2 id="endTitle">潜行終了</h2>
+  <p id="endText"></p>
+  <button class="bigbtn" id="againBtn">もう一度潜る　→</button>
+</div></div>
 <script>
 (()=>{
-const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
+let viewW=innerWidth,viewH=innerHeight;
+function resize(){const dpr=Math.min(2,devicePixelRatio||1);viewW=innerWidth;viewH=innerHeight;canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
 const skills=[
 {id:'edge',name:'鋭刃',type:'OFFENSE',desc:'攻撃力 +2。シンプルに敵を切り裂く。',apply:p=>p.atk+=2},
 {id:'vamp',name:'捕食',type:'SUSTAIN',desc:'敵を倒すたびにHPを4回復する。',apply:p=>p.onKillHeal+=4},
@@ -81,50 +150,277 @@ const skills=[
 {id:'fortune',name:'深層の幸運',type:'UTILITY',desc:'シャード獲得量 +1。',apply:p=>p.shardBonus++},
 {id:'counter',name:'反撃機構',type:'DEFENSE',desc:'被弾時、敵に2ダメージを返す。',apply:p=>p.thorns+=2}
 ];
+const rewards=[
+{id:'reward-heal',name:'深層の雫',type:'REWARD',desc:'HPを10回復する。',apply:p=>p.hp=Math.min(p.maxHp,p.hp+10)},
+{id:'reward-shard',name:'残響の塊',type:'REWARD',desc:'シャードを8獲得する。',apply:p=>p.shards+=8},
+{id:'reward-atk',name:'研磨',type:'REWARD',desc:'攻撃力 +1。',apply:p=>p.atk++}
+];
 const enemyTypes=[
 {name:'CAVE CRAWLER',desc:'洞窟に潜む小型捕食生物。',hp:9,atk:3,shard:2},
 {name:'HOLLOW STALKER',desc:'音に反応して襲いかかる影。',hp:13,atk:4,shard:3},
 {name:'IRON WRAITH',desc:'朽ちた装甲をまとった残骸。',hp:18,atk:5,shard:4,elite:true},
 {name:'ABYSSAL MITE',desc:'深層から這い出した異形。',hp:11,atk:3,shard:3}
 ];
-let p=null,enemy=null,room=0, map=[],playerPos={x:1.5,y:1.5},turn=0,awaitingSkill=false,runId=0;
+let p=null,enemy=null,room=0,map=[],playerPos={x:1.5,y:1.5},enemyPos={x:2.5,y:1.5},turn=0,awaitingSkill=false,runId=0;
 let joy={x:0,y:0},keys=new Set(),lastTile='1,1',facing=0,lastFrame=performance.now();
+let cam={x:0,y:0},camSnap=true,walkPhase=0,moving=false,effects=[],floats=[],shake=0,hurtAt=-9999,enemyFlashAt=-9999;
 function log(t,cls=''){const el=document.createElement('div');el.textContent=t;if(cls)el.className=cls;$('log').prepend(el);while($('log').children.length>18)$('log').lastChild.remove()}
-function start(){runId++;p={hp:30,maxHp:30,atk:5,armor:0,shards:0,floor:1,kills:0,skills:[],onKillHeal:0,onKillShards:0,healPenalty:0,healBonus:0,shardBonus:0,eliteBonus:0,echo:false,thorns:0,usedRest:false};enemy=null;room=0;turn=0;awaitingSkill=false;map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';resetJoy();keys.clear();$('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');$('skillOverlay').classList.add('hidden');$('moveControls').classList.remove('hidden');$('exploreBtn').textContent='部屋を探索する';$('exploreBtn').disabled=false;$('attackBtn').disabled=true;$('restBtn').disabled=false;$('runLabel').textContent='RUN #'+String(runId).padStart(3,'0');$('log').innerHTML='';log('潜行開始。未知の領域へ進入した。','good');render()}
-function makeMap(){const w=9,h=7,a=Array.from({length:h},()=>Array(w).fill(0));for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x===0||y===0||x===w-1||y===h-1)a[y][x]=1;else a[y][x]=Math.random()<.12?1:0}a[1][1]=0;a[h-2][w-2]=0;return a}
-function draw(){const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#0d1b2b');grad.addColorStop(1,'#08111d');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);if(!p){ctx.fillStyle='#193047';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText('DESCEND INTO THE UNKNOWN',w/2,h/2);ctx.textAlign='left';return}
-const cols=9,rows=7,tile=Math.min((w-80)/cols,(h-50)/rows),ox=(w-cols*tile)/2,oy=(h-rows*tile)/2;
-for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const wall=map[y][x]===1;ctx.fillStyle=wall?'#15283a':'#0d1d2b';ctx.fillRect(ox+x*tile,oy+y*tile,tile-3,tile-3);ctx.strokeStyle=wall?'#263d52':'#1b3348';ctx.strokeRect(ox+x*tile,oy+y*tile,tile-3,tile-3);}
-const px=ox+playerPos.x*tile,py=oy+playerPos.y*tile;ctx.shadowColor='#72e7ef';ctx.shadowBlur=20;ctx.fillStyle='#72e7ef';ctx.beginPath();ctx.arc(px,py,tile*.23,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#e7ffff';ctx.beginPath();ctx.arc(px,py,tile*.08,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#72e7ef';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px+Math.cos(facing)*tile*.3,py+Math.sin(facing)*tile*.3);ctx.lineTo(px+Math.cos(facing)*tile*.46,py+Math.sin(facing)*tile*.46);ctx.stroke();
-if(enemy){const ex=Math.min(ox+8.5*tile,ox+(playerPos.x+1)*tile),ey=py;ctx.shadowColor='#ff7187';ctx.shadowBlur=18;ctx.fillStyle='#ff7187';ctx.beginPath();ctx.moveTo(ex,ey-tile*.25);ctx.lineTo(ex+tile*.25,ey);ctx.lineTo(ex,ey+tile*.25);ctx.lineTo(ex-tile*.25,ey);ctx.closePath();ctx.fill();ctx.shadowBlur=0}
-ctx.fillStyle='#8ca1b7';ctx.font='11px system-ui';ctx.fillText('SECTOR '+String(p.floor).padStart(2,'0')+'  /  ROOM '+String(room).padStart(2,'0'),18,24);
+function start(){runId++;
+p={hp:30,maxHp:30,atk:5,armor:0,shards:0,floor:1,kills:0,skills:[],onKillHeal:0,onKillShards:0,healPenalty:0,healBonus:0,shardBonus:0,eliteBonus:0,echo:false,thorns:0,usedRest:false};
+enemy=null;room=0;turn=0;awaitingSkill=false;effects=[];floats=[];
+map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';camSnap=true;resetJoy();keys.clear();
+$('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');$('skillOverlay').classList.add('hidden');
+$('moveControls').classList.remove('hidden');
+$('exploreBtn').textContent='探索する';$('exploreBtn').disabled=false;$('attackBtn').disabled=true;$('restBtn').disabled=false;
+$('runLabel').textContent='RUN #'+String(runId).padStart(3,'0');
+$('log').innerHTML='';log('潜行開始。未知の領域へ進入した。','good');render()}
+function makeMap(){const w=9,h=7,a=Array.from({length:h},()=>Array(w).fill(0));
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x===0||y===0||x===w-1||y===h-1)a[y][x]=1;else a[y][x]=Math.random()<.12?1:0}
+a[1][1]=0;a[h-2][w-2]=0;
+// guarantee the goal tile is reachable; carve an L corridor if it is not
+const seen=new Set(['1,1']),q=[[1,1]];
+while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(a[ny]?.[nx]===0&&!seen.has(k)){seen.add(k);q.push([nx,ny])}}}
+if(!seen.has((w-2)+','+(h-2))){for(let x=1;x<=w-2;x++)a[1][x]=0;for(let y=1;y<=h-2;y++)a[y][w-2]=0}
+return a}
+function tileSize(){return Math.max(54,Math.min(118,Math.min(viewW,viewH)*0.19))}
+function project(x,y){const t=tileSize();return{x:x*t-cam.x,y:y*t*0.62-cam.y,t,th:t*0.62}}
+function hash(x,y){let n=(x*73856093)^(y*19349663);n=(n^(n>>13))*1274126177;return((n^(n>>16))>>>0)/4294967295}
+function ellipse(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2)}
+function drawFloorTile(x,y,now){const a=project(x,y),t=a.t,th=a.th;
+const shade=(x+y)%2===0?'#122334':'#0f1e2e';
+ctx.fillStyle=shade;ctx.fillRect(a.x,a.y,t+1,th+1);
+ctx.strokeStyle='rgba(80,130,165,.16)';ctx.lineWidth=1;ctx.strokeRect(a.x+.5,a.y+.5,t-1,th-1);
+const h=hash(x,y);
+if(h<.3){ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();const cx=a.x+t*(.25+h),cy=a.y+th*.5;ctx.moveTo(cx,cy);ctx.lineTo(cx+t*.18,cy+th*.18);ctx.lineTo(cx+t*.3,cy+th*.05);ctx.stroke()}
+if(h>.82){ctx.fillStyle='rgba(114,231,239,.20)';ellipse(a.x+t*.72,a.y+th*.34,2.2,1.4);ctx.fill()}
+if(x===7&&y===5){const pulse=.5+.5*Math.sin(now/420);ctx.strokeStyle=`rgba(114,231,239,${.45+.4*pulse})`;ctx.lineWidth=2.5;ellipse(a.x+t/2,a.y+th/2,t*.34,th*.34);ctx.stroke();ctx.strokeStyle=`rgba(162,245,207,${.25+.3*pulse})`;ellipse(a.x+t/2,a.y+th/2,t*(.2+.05*pulse),th*(.2+.05*pulse));ctx.stroke()}}
+function drawWall(x,y){const a=project(x,y),t=a.t,th=a.th,wh=t*0.58,topY=a.y-wh;
+ctx.fillStyle='rgba(0,0,0,.4)';ellipse(a.x+t/2,a.y+th*.92,t*.52,th*.2);ctx.fill();
+// front face
+const g=ctx.createLinearGradient(0,topY+th,0,a.y+th);g.addColorStop(0,'#223c55');g.addColorStop(1,'#101f31');
+ctx.fillStyle=g;ctx.fillRect(a.x,topY+th,t,wh);
+ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;
+ctx.beginPath();ctx.moveTo(a.x,topY+th+wh*.45);ctx.lineTo(a.x+t,topY+th+wh*.45);ctx.stroke();
+const h=hash(x*3,y*7);
+ctx.beginPath();ctx.moveTo(a.x+t*(.25+h*.5),topY+th);ctx.lineTo(a.x+t*(.25+h*.5),a.y+th);ctx.stroke();
+// top face
+const tg=ctx.createLinearGradient(0,topY,0,topY+th);tg.addColorStop(0,'#35597a');tg.addColorStop(1,'#27445f');
+ctx.fillStyle=tg;ctx.fillRect(a.x,topY,t,th);
+ctx.strokeStyle='rgba(160,220,240,.35)';ctx.strokeRect(a.x+.5,topY+.5,t-1,th-1);
+ctx.fillStyle='rgba(255,255,255,.10)';ctx.fillRect(a.x,topY,t,3)}
+function drawPlayer(now){const a=project(playerPos.x,playerPos.y),s=a.t;
+const bob=moving?Math.abs(Math.sin(walkPhase))*s*.05:Math.sin(now/620)*s*.015;
+const flip=Math.cos(facing)<-0.15?-1:1;
+ctx.fillStyle='rgba(0,0,0,.45)';ellipse(a.x,a.y+s*.06,s*.3,s*.1);ctx.fill();
+ctx.save();ctx.translate(a.x,a.y-bob);ctx.scale(flip,1);
+// cloak
+const cg=ctx.createLinearGradient(0,-s*.95,0,0);cg.addColorStop(0,'#2b6d80');cg.addColorStop(1,'#12303f');
+ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(0,-s*.98);
+ctx.bezierCurveTo(s*.34,-s*.92,s*.36,-s*.4,s*.42,-s*.02);
+ctx.quadraticCurveTo(0,s*.1,-s*.42,-s*.02);
+ctx.bezierCurveTo(-s*.36,-s*.4,-s*.34,-s*.92,0,-s*.98);ctx.fill();
+ctx.strokeStyle='rgba(114,231,239,.55)';ctx.lineWidth=2;ctx.stroke();
+// hood + face
+ctx.fillStyle='#1d5064';ellipse(0,-s*.8,s*.27,s*.3);ctx.fill();
+ctx.fillStyle='#07131f';ellipse(s*.04,-s*.78,s*.18,s*.21);ctx.fill();
+ctx.fillStyle='#aef7ff';ctx.shadowColor='#72e7ef';ctx.shadowBlur=8;
+ellipse(s*.1,-s*.8,s*.035,s*.05);ctx.fill();ellipse(-s*.04,-s*.8,s*.035,s*.05);ctx.fill();
+ctx.shadowBlur=0;
+// scarf + core
+ctx.fillStyle='#72e7ef';ctx.beginPath();ctx.moveTo(-s*.2,-s*.56);ctx.quadraticCurveTo(0,-s*.46,s*.24,-s*.56);ctx.quadraticCurveTo(s*.1,-s*.4,-s*.05,-s*.42);ctx.quadraticCurveTo(-s*.18,-s*.44,-s*.2,-s*.56);ctx.fill();
+ctx.fillStyle='#dffcff';ctx.shadowColor='#72e7ef';ctx.shadowBlur=12;ellipse(0,-s*.34,s*.055,s*.07);ctx.fill();ctx.shadowBlur=0;
+// staff
+ctx.strokeStyle='#8a6a45';ctx.lineWidth=Math.max(3,s*.045);ctx.beginPath();ctx.moveTo(s*.4,-s*.05);ctx.lineTo(s*.48,-s*1.02);ctx.stroke();
+ctx.fillStyle='#aef7ff';ctx.shadowColor='#72e7ef';ctx.shadowBlur=14;ellipse(s*.49,-s*1.08,s*.07,s*.09);ctx.fill();ctx.shadowBlur=0;
+ctx.restore()}
+function drawEnemy(now){if(!enemy)return;const a=project(enemyPos.x,enemyPos.y),s=a.t*(enemy.elite?1.22:1);
+const bob=Math.sin(now/380)*s*.03,flash=now-enemyFlashAt<130;
+ctx.fillStyle='rgba(0,0,0,.5)';ellipse(a.x,a.y+s*.06,s*.36,s*.11);ctx.fill();
+ctx.save();ctx.translate(a.x,a.y-bob);
+const body=flash?'#ffd7de':'#2a1626',accent=flash?'#ffffff':'#ff7187';
+if(enemy.kind==='CAVE CRAWLER'){
+ctx.strokeStyle=body;ctx.lineWidth=Math.max(3,s*.05);
+for(const dir of[-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(dir*s*.18,-s*.28);ctx.lineTo(dir*s*.48,-s*(.42-i*.16));ctx.lineTo(dir*s*.56,-s*.02);ctx.stroke()}
+ctx.fillStyle=body;ellipse(0,-s*.34,s*.36,s*.28);ctx.fill();
+ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=10;
+for(const dx of[-.14,-.05,.05,.14]){ellipse(dx*s,-s*.42,s*.032,s*.045);ctx.fill()}ctx.shadowBlur=0;
+}else if(enemy.kind==='HOLLOW STALKER'){
+const g=ctx.createLinearGradient(0,-s*1.25,0,0);g.addColorStop(0,flash?'#fff':'#1a2438');g.addColorStop(1,'rgba(10,14,24,.25)');
+ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-s*1.28);ctx.bezierCurveTo(s*.3,-s*1.1,s*.26,-s*.4,s*.4,-s*.02);ctx.quadraticCurveTo(s*.15,-s*.16,0,-s*.02);ctx.quadraticCurveTo(-s*.15,-s*.16,-s*.4,-s*.02);ctx.bezierCurveTo(-s*.26,-s*.4,-s*.3,-s*1.1,0,-s*1.28);ctx.fill();
+ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=12;ellipse(-s*.09,-s*1.02,s*.04,s*.07);ctx.fill();ellipse(s*.09,-s*1.02,s*.04,s*.07);ctx.fill();ctx.shadowBlur=0;
+}else if(enemy.kind==='IRON WRAITH'){
+ctx.fillStyle=flash?'#fff':'#3d4c5e';ctx.beginPath();ctx.moveTo(-s*.34,-s*.06);ctx.lineTo(-s*.3,-s*.78);ctx.quadraticCurveTo(0,-s*1.05,s*.3,-s*.78);ctx.lineTo(s*.34,-s*.06);ctx.quadraticCurveTo(0,s*.06,-s*.34,-s*.06);ctx.fill();
+ctx.strokeStyle='#8fb3cc';ctx.lineWidth=2;ctx.stroke();
+ctx.fillStyle='#141f2c';ellipse(0,-s*.8,s*.17,s*.2);ctx.fill();
+ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=12;ctx.fillRect(-s*.13,-s*.84,s*.26,s*.045);ctx.shadowBlur=0;
+ctx.strokeStyle='#c8d9e8';ctx.lineWidth=Math.max(3,s*.05);ctx.beginPath();ctx.moveTo(s*.42,-s*.1);ctx.lineTo(s*.52,-s*.95);ctx.stroke();
+}else{
+ctx.fillStyle=body;ellipse(0,-s*.32,s*.32,s*.3);ctx.fill();
+ctx.strokeStyle=body;ctx.lineWidth=Math.max(3,s*.045);
+for(let i=0;i<5;i++){const ang=Math.PI*(.15+i*.18);ctx.beginPath();ctx.moveTo(Math.cos(ang)*s*.26,-s*.32-Math.sin(ang)*s*.24);ctx.lineTo(Math.cos(ang)*s*.42,-s*.32-Math.sin(ang)*s*.4);ctx.stroke()}
+ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=10;
+ellipse(0,-s*.38,s*.07,s*.09);ctx.fill();ellipse(-s*.16,-s*.3,s*.04,s*.05);ctx.fill();ellipse(s*.16,-s*.3,s*.04,s*.05);ctx.fill();ctx.shadowBlur=0}
+if(enemy.elite){ctx.fillStyle='#ffd47b';ctx.shadowColor='#ffd47b';ctx.shadowBlur=10;
+ctx.beginPath();ctx.moveTo(-s*.22,-s*1.12);ctx.lineTo(-s*.12,-s*1.3);ctx.lineTo(0,-s*1.14);ctx.lineTo(s*.12,-s*1.3);ctx.lineTo(s*.22,-s*1.12);ctx.quadraticCurveTo(0,-s*1.02,-s*.22,-s*1.12);ctx.fill();ctx.shadowBlur=0}
+ctx.restore();
+// mini HP bar
+const bw=s*.72,bx=a.x-bw/2,by=a.y-s*1.42;
+ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-1,by-1,bw+2,7);
+ctx.fillStyle='#ff7187';ctx.fillRect(bx,by,bw*Math.max(0,enemy.hp/enemy.maxHp),5)}
+function drawEffects(now){const t=tileSize();
+effects=effects.filter(e=>now-e.t0<260);
+for(const e of effects){const a=project(e.x,e.y),k=(now-e.t0)/260;
+ctx.save();ctx.translate(a.x,a.y-t*.55);ctx.rotate(e.dir);ctx.globalAlpha=1-k;
+ctx.strokeStyle='#dffcff';ctx.lineWidth=4;ctx.shadowColor='#72e7ef';ctx.shadowBlur=14;
+ctx.beginPath();ctx.arc(0,0,t*(.35+.3*k),-1.1+k*.7,.5+k*.7);ctx.stroke();
+ctx.strokeStyle='rgba(114,231,239,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,t*(.25+.3*k),-1+k*.7,.4+k*.7);ctx.stroke();
+ctx.restore()}
+floats=floats.filter(f=>now-f.t0<950);
+ctx.textAlign='center';ctx.font='800 20px system-ui';
+for(const f of floats){const a=project(f.x,f.y),k=(now-f.t0)/950;
+ctx.globalAlpha=1-k*k;ctx.fillStyle=f.color;ctx.shadowColor='#000';ctx.shadowBlur=6;
+ctx.fillText(f.text,a.x,a.y-t*1.25-k*46)}
+ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='left'}
+function draw(){const now=performance.now();
+ctx.save();
+if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.82;if(shake<.4)shake=0}
+const bg=ctx.createRadialGradient(viewW/2,viewH*.42,80,viewW/2,viewH/2,Math.max(viewW,viewH)*.75);
+bg.addColorStop(0,'#0d1c2e');bg.addColorStop(1,'#04080f');ctx.fillStyle=bg;ctx.fillRect(-20,-20,viewW+40,viewH+40);
+if(p&&map.length){
+for(let y=0;y<7;y++)for(let x=0;x<9;x++)if(map[y][x]===0)drawFloorTile(x,y,now);
+const drawables=[];
+for(let y=0;y<7;y++)for(let x=0;x<9;x++)if(map[y][x]===1)drawables.push({y:y+1,fn:()=>drawWall(x,y)});
+if(enemy)drawables.push({y:enemyPos.y+.01,fn:()=>drawEnemy(now)});
+drawables.push({y:playerPos.y,fn:()=>drawPlayer(now)});
+drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
+drawEffects(now);
+// light around player + vignette
+const a=project(playerPos.x,playerPos.y);
+const lg=ctx.createRadialGradient(a.x,a.y-a.th*.7,40,a.x,a.y-a.th*.7,Math.min(viewW,viewH)*.72);
+lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.55,'rgba(2,6,12,.18)');lg.addColorStop(1,'rgba(1,3,8,.78)');
+ctx.fillStyle=lg;ctx.fillRect(-20,-20,viewW+40,viewH+40);
+const hurt=1-(now-hurtAt)/450;
+if(hurt>0){ctx.fillStyle=`rgba(255,60,90,${.22*hurt})`;ctx.fillRect(-20,-20,viewW+40,viewH+40)}
 }
-function render(){if(!p)return;$('hp').textContent=p.hp+'/'+p.maxHp;$('atk').textContent=p.atk;$('floor').textContent=p.floor;$('shards').textContent=p.shards;$('floorLabel').textContent='SECTOR '+String(p.floor).padStart(2,'0')+' / ROOM '+room;$('skillCount').textContent=p.skills.length+' SKILLS';$('build').innerHTML=p.skills.length?p.skills.map(s=>'<span class="skilltag">'+s.name+'</span>').join(''):'<div class="empty">スキル未獲得</div>';if(enemy){$('enemyName').textContent=enemy.name;$('enemyState').textContent=enemy.elite?'ELITE':'HOSTILE';$('enemyBar').style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';$('enemyDesc').textContent=enemy.desc+' HP '+enemy.hp+'/'+enemy.maxHp;$('attackBtn').disabled=false;$('exploreBtn').disabled=true}else{$('enemyName').textContent='反応なし';$('enemyState').textContent='CLEAR';$('enemyBar').style.width='0';$('enemyDesc').textContent='周囲に敵性反応はありません。次の部屋へ進めます。';$('attackBtn').disabled=true;$('exploreBtn').disabled=false}$('restBtn').disabled=p.usedRest||p.hp===p.maxHp;draw()}
-function encounter(){if(enemy)return;
-resetJoy();
-keys.clear();room++;turn++;if(room%4===0){p.floor++;map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';log('階層が変化した。SECTOR '+p.floor,'good')}
-const base=enemyTypes[Math.floor(Math.random()*enemyTypes.length)],scale=1+(p.floor-1)*.28;enemy={...base,maxHp:Math.round(base.hp*scale),hp:Math.round(base.hp*scale),atk:Math.round(base.atk*scale),shard:base.shard,elite:!!base.elite};if(Math.random()<.12){enemy={...enemy,name:'ELDER '+enemy.name,elite:true,maxHp:Math.round(enemy.maxHp*1.4),hp:Math.round(enemy.maxHp*1.4),atk:enemy.atk+2,shard:enemy.shard+2}}$('exploreBtn').disabled=true;log(enemy.name+' が出現した。','bad');render()}
-function attack(){if(!enemy||awaitingSkill)return;let damage=p.atk+(enemy.elite?p.eliteBonus:0);if(p.echo&&Math.random()<.25){damage+=4;log('残響連鎖！追加ダメージ +4','good')}enemy.hp-=damage;log('攻撃！ '+damage+' ダメージを与えた。','good');if(enemy.hp<=0){const dead=enemy;enemy=null;p.kills++;p.shards+=dead.shard+p.shardBonus+p.onKillShards;p.hp=Math.min(p.maxHp,p.hp+p.onKillHeal);log(dead.name+' を撃破。シャードを獲得。','good');render();offerSkill();return}
-const incoming=Math.max(1,enemy.atk-p.armor);p.hp-=incoming;log(enemy.name+' の反撃。'+incoming+' ダメージを受けた。','bad');if(p.thorns){enemy.hp-=p.thorns;log('反撃機構が '+p.thorns+' ダメージを返した。','good');if(enemy.hp<=0){const dead=enemy;enemy=null;p.kills++;p.shards+=dead.shard+p.shardBonus+p.onKillShards;p.hp=Math.min(p.maxHp,p.hp+p.onKillHeal);log(dead.name+' を撃破。','good');render();offerSkill();return}}if(p.hp<=0){p.hp=0;render();end(false);return}render()}
-function offerSkill(){awaitingSkill=true;const pool=skills.filter(s=>!p.skills.some(x=>x.id===s.id));const picked=[];while(picked.length<3&&pool.length){const i=Math.floor(Math.random()*pool.length);picked.push(pool.splice(i,1)[0])}$('choices').innerHTML='';picked.forEach(s=>{const b=document.createElement('button');b.className='choice';b.innerHTML='<em>'+s.type+'</em><b>'+s.name+'</b><small>'+s.desc+'</small>';b.onclick=()=>{s.apply(p);p.skills.push(s);awaitingSkill=false;$('skillOverlay').classList.add('hidden');log('スキル「'+s.name+'」を獲得した。','good');render()};$('choices').appendChild(b)});$('skillOverlay').classList.remove('hidden')}
-function rest(){if(p.usedRest||enemy)return;const amount=Math.max(2,8+p.healBonus-p.healPenalty);const before=p.hp;p.hp=Math.min(p.maxHp,p.hp+amount);p.usedRest=true;log('休息。HP '+(p.hp-before)+' 回復した。','good');render()}
+// ambient dust
+ctx.fillStyle='rgba(174,247,255,.5)';
+for(let i=0;i<42;i++){const hx=hash(i,7),hy=hash(i,13);
+const x=((hx*viewW+now*.008*(i%3+1))%(viewW+20))-10;
+const y=((hy*viewH-now*.012*(i%4+1))%(viewH+20)+viewH+20)%(viewH+20)-10;
+ctx.globalAlpha=.12+.25*Math.abs(Math.sin(now/900+i));ellipse(x,y,1.6,1.1);ctx.fill()}
+ctx.globalAlpha=1;ctx.restore()}
+function render(){if(!p)return;
+$('hp').textContent=p.hp+'/'+p.maxHp;$('atk').textContent=p.atk;$('floor').textContent=p.floor;$('shards').textContent=p.shards;
+const ratio=Math.max(0,p.hp/p.maxHp);$('hpBar').style.width=(ratio*100)+'%';
+$('hpBarWrap').classList.toggle('low',ratio<=.3);
+$('floorLabel').textContent='SECTOR '+String(p.floor).padStart(2,'0')+' / ROOM '+room;
+$('skillCount').textContent='（'+p.skills.length+' SKILLS）';
+$('build').innerHTML=p.skills.length?p.skills.map(s=>'<span class="skilltag">'+s.name+'</span>').join(''):'<span class="empty">スキル未獲得</span>';
+if(enemy){$('enemyName').textContent=enemy.name;$('enemyState').textContent=enemy.elite?'ELITE':'HOSTILE';
+$('enemyBar').style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';
+$('enemyDesc').textContent=enemy.desc+' HP '+enemy.hp+'/'+enemy.maxHp;
+$('attackBtn').disabled=false;$('exploreBtn').disabled=true}
+else{$('enemyName').textContent='反応なし';$('enemyState').textContent='CLEAR';$('enemyBar').style.width='0';
+$('enemyDesc').textContent='周囲に敵性反応はありません。次の部屋へ進めます。';
+$('attackBtn').disabled=true;$('exploreBtn').disabled=false}
+$('restBtn').disabled=p.usedRest||p.hp===p.maxHp||!!enemy;
+draw()}
+function placeEnemy(){const dirs=[[1,0],[-1,0],[0,1],[0,-1]].sort((a,b)=>
+(b[0]*Math.cos(facing)+b[1]*Math.sin(facing))-(a[0]*Math.cos(facing)+a[1]*Math.sin(facing)));
+for(const[dx,dy]of dirs){const tx=Math.floor(playerPos.x)+dx,ty=Math.floor(playerPos.y)+dy;
+if(map[ty]?.[tx]===0){enemyPos={x:tx+.5,y:ty+.5};facing=Math.atan2(enemyPos.y-playerPos.y,enemyPos.x-playerPos.x);return}}
+enemyPos={x:playerPos.x+1,y:playerPos.y}}
+function encounter(){if(enemy)return;resetJoy();keys.clear();
+room++;turn++;
+if(room%4===0){p.floor++;map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';camSnap=true;log('階層が変化した。SECTOR '+p.floor,'good')}
+const base=enemyTypes[Math.floor(Math.random()*enemyTypes.length)],scale=1+(p.floor-1)*.28;
+enemy={...base,kind:base.name,maxHp:Math.round(base.hp*scale),hp:Math.round(base.hp*scale),atk:Math.round(base.atk*scale),shard:base.shard,elite:!!base.elite};
+if(Math.random()<.12){enemy={...enemy,name:'ELDER '+enemy.name,elite:true,maxHp:Math.round(enemy.maxHp*1.4),hp:Math.round(enemy.maxHp*1.4),atk:enemy.atk+2,shard:enemy.shard+2}}
+placeEnemy();$('exploreBtn').disabled=true;log(enemy.name+' が出現した。','bad');render()}
+function killEnemy(){const dead=enemy;enemy=null;p.kills++;
+p.shards+=dead.shard+p.shardBonus+p.onKillShards;
+p.hp=Math.min(p.maxHp,p.hp+p.onKillHeal);
+floats.push({text:'+◆'+(dead.shard+p.shardBonus+p.onKillShards),x:enemyPos.x,y:enemyPos.y,t0:performance.now(),color:'#ffd47b'});
+log(dead.name+' を撃破。シャードを獲得。','good');render();offerSkill()}
+function attack(){if(!enemy||awaitingSkill)return;
+let damage=p.atk+(enemy.elite?p.eliteBonus:0);
+if(p.echo&&Math.random()<.25){damage+=4;log('残響連鎖！追加ダメージ +4','good')}
+enemy.hp-=damage;enemyFlashAt=performance.now();
+effects.push({x:enemyPos.x,y:enemyPos.y,dir:facing,t0:performance.now()});
+floats.push({text:'-'+damage,x:enemyPos.x,y:enemyPos.y,t0:performance.now(),color:'#dffcff'});
+log('攻撃！ '+damage+' ダメージを与えた。','good');
+if(enemy.hp<=0){killEnemy();return}
+const incoming=Math.max(1,enemy.atk-p.armor);p.hp-=incoming;hurtAt=performance.now();shake=7;
+floats.push({text:'-'+incoming,x:playerPos.x,y:playerPos.y,t0:performance.now(),color:'#ff9aa9'});
+log(enemy.name+' の反撃。'+incoming+' ダメージを受けた。','bad');
+if(p.thorns){enemy.hp-=p.thorns;enemyFlashAt=performance.now();
+floats.push({text:'-'+p.thorns,x:enemyPos.x,y:enemyPos.y,t0:performance.now(),color:'#a2f5cf'});
+log('反撃機構が '+p.thorns+' ダメージを返した。','good');
+if(enemy.hp<=0){killEnemy();return}}
+if(p.hp<=0){p.hp=0;render();end(false);return}
+render()}
+function offerSkill(){awaitingSkill=true;
+const pool=skills.filter(s=>!p.skills.some(x=>x.id===s.id)),picked=[];
+while(picked.length<3&&pool.length){const i=Math.floor(Math.random()*pool.length);picked.push(pool.splice(i,1)[0])}
+for(const r of rewards){if(picked.length>=3)break;picked.push(r)}
+$('choices').innerHTML='';
+picked.forEach(s=>{const b=document.createElement('button');b.className='choice';
+b.innerHTML='<em>'+s.type+'</em><b>'+s.name+'</b><small>'+s.desc+'</small>';
+b.onclick=()=>{s.apply(p);if(!s.id.startsWith('reward'))p.skills.push(s);awaitingSkill=false;
+$('skillOverlay').classList.add('hidden');log('スキル「'+s.name+'」を獲得した。','good');render()};
+$('choices').appendChild(b)});
+$('skillOverlay').classList.remove('hidden')}
+function rest(){if(!p||p.usedRest||enemy)return;
+const amount=Math.max(2,8+p.healBonus-p.healPenalty),before=p.hp;
+p.hp=Math.min(p.maxHp,p.hp+amount);p.usedRest=true;
+floats.push({text:'+'+(p.hp-before),x:playerPos.x,y:playerPos.y,t0:performance.now(),color:'#a2f5cf'});
+log('休息。HP '+(p.hp-before)+' 回復した。','good');render()}
+function end(victory){resetJoy();keys.clear();
+$('endTitle').textContent=victory?'深層到達':'探索終了';
+$('endText').textContent='到達階層 '+p.floor+' / 討伐 '+p.kills+'体 / 獲得シャード '+p.shards+' / 獲得スキル '+p.skills.length+'個。'+(victory?'この領域を踏破した。':'探索者は深層で力尽きた。');
+$('endOverlay').classList.remove('hidden');
+$('exploreBtn').disabled=true;$('attackBtn').disabled=true;
+log('探索終了。今回のビルドは失われた。')}
 function canStand(x,y){const r=.27;return[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]].every(([cx,cy])=>map[Math.floor(cy)]?.[Math.floor(cx)]===0)}
-function stepMovement(dt){if(!p||enemy||awaitingSkill||p.hp<=0)return;if(!$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.contains('hidden'))return;let vx=joy.x,vy=joy.y;if(keys.size){vx=(keys.has('right')?1:0)-(keys.has('left')?1:0);vy=(keys.has('down')?1:0)-(keys.has('up')?1:0);const l=Math.hypot(vx,vy);if(l){vx/=l;vy/=l}}const mag=Math.hypot(vx,vy);if(mag<.05)return;facing=Math.atan2(vy,vx);const speed=2.7*Math.min(1,mag),nx=playerPos.x+vx*speed*dt,ny=playerPos.y+vy*speed*dt;if(canStand(nx,playerPos.y))playerPos.x=nx;if(canStand(playerPos.x,ny))playerPos.y=ny;const tx=Math.floor(playerPos.x),ty=Math.floor(playerPos.y),tile=tx+','+ty;if(tile!==lastTile){lastTile=tile;if(tx===7&&ty===5)encounter();else if(Math.random()<.23)encounter()}}
-function loop(ts){const dt=Math.min(.05,(ts-lastFrame)/1000);lastFrame=ts;stepMovement(dt);if(p)draw();requestAnimationFrame(loop)}
+function stepMovement(dt){moving=false;
+if(!p||enemy||awaitingSkill||p.hp<=0)return;
+if(!$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.contains('hidden'))return;
+let vx=joy.x,vy=joy.y;
+if(keys.size){vx=(keys.has('right')?1:0)-(keys.has('left')?1:0);vy=(keys.has('down')?1:0)-(keys.has('up')?1:0);
+const l=Math.hypot(vx,vy);if(l){vx/=l;vy/=l}}
+const mag=Math.hypot(vx,vy);if(mag<.05)return;
+moving=true;walkPhase+=dt*11*Math.min(1,mag);facing=Math.atan2(vy,vx);
+const speed=2.7*Math.min(1,mag),nx=playerPos.x+vx*speed*dt,ny=playerPos.y+vy*speed*dt;
+if(canStand(nx,playerPos.y))playerPos.x=nx;
+if(canStand(playerPos.x,ny))playerPos.y=ny;
+const tx=Math.floor(playerPos.x),ty=Math.floor(playerPos.y),tile=tx+','+ty;
+if(tile!==lastTile){lastTile=tile;if(tx===7&&ty===5)encounter();else if(Math.random()<.23)encounter()}}
+function updateCamera(dt){const t=tileSize();
+const tx=playerPos.x*t-viewW/2,ty=playerPos.y*t*0.62-viewH*0.46;
+if(camSnap){cam.x=tx;cam.y=ty;camSnap=false;return}
+const k=Math.min(1,dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
+function loop(ts){const dt=Math.min(.05,(ts-lastFrame)/1000);lastFrame=ts;
+stepMovement(dt);if(p)updateCamera(dt);draw();requestAnimationFrame(loop)}
 const joyEl=$('joystick'),joyKnob=$('joyKnob');let joyPointer=null;
 function resetJoy(){joy={x:0,y:0};joyPointer=null;joyKnob.style.transform='';joyEl.classList.remove('active')}
-function updateJoy(e){const r=joyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width/2-24,len=Math.hypot(dx,dy),clamped=Math.min(len,max),ang=Math.atan2(dy,dx);joyKnob.style.transform='translate('+(len?Math.cos(ang)*clamped:0)+'px,'+(len?Math.sin(ang)*clamped:0)+'px)';const mag=max?clamped/max:0;joy=mag<.16?{x:0,y:0}:{x:Math.cos(ang)*((mag-.16)/.84),y:Math.sin(ang)*((mag-.16)/.84)}}
+function updateJoy(e){const r=joyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width/2-24,len=Math.hypot(dx,dy),clamped=Math.min(len,max),ang=Math.atan2(dy,dx);
+joyKnob.style.transform='translate('+(len?Math.cos(ang)*clamped:0)+'px,'+(len?Math.sin(ang)*clamped:0)+'px)';
+const mag=max?clamped/max:0;joy=mag<.16?{x:0,y:0}:{x:Math.cos(ang)*((mag-.16)/.84),y:Math.sin(ang)*((mag-.16)/.84)}}
 joyEl.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyEl.classList.add('active');updateJoy(e);e.preventDefault()});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateJoy(e)});
 joyEl.addEventListener('pointerup',e=>{if(e.pointerId===joyPointer)resetJoy()});
 joyEl.addEventListener('pointercancel',resetJoy);
 joyEl.addEventListener('contextmenu',e=>e.preventDefault());
-function end(victory){$('endTitle').textContent=victory?'深層到達':'探索終了';$('endText').textContent='到達階層 '+p.floor+' / 討伐 '+p.kills+'体 / 獲得シャード '+p.shards+' / 獲得スキル '+p.skills.length+'個。'+(victory?'この領域を踏破した。':'探索者は深層で力尽きた。');$('endOverlay').classList.remove('hidden');$('exploreBtn').disabled=true;$('attackBtn').disabled=true;log('探索終了。今回のビルドは失われた。')}
-$('startBtn').onclick=start;$('againBtn').onclick=start;$('exploreBtn').onclick=encounter;$('attackBtn').onclick=attack;$('restBtn').onclick=rest;const keyDirs={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
-window.addEventListener('keydown',e=>{if(!$('skillOverlay').classList.contains('hidden'))return;const k=keyDirs[e.key.toLowerCase()];if(k){e.preventDefault();keys.add(k)}if(e.key===' '&&enemy&&!e.repeat){e.preventDefault();attack()}});
-window.addEventListener('keyup',e=>{const k=keyDirs[e.key.toLowerCase()];if(k)keys.delete(k)});
-window.addEventListener('blur',()=>{keys.clear();resetJoy()});
-draw();requestAnimationFrame(loop);
+$('startBtn').onclick=start;$('againBtn').onclick=start;
+$('exploreBtn').onclick=encounter;$('attackBtn').onclick=attack;$('restBtn').onclick=rest;
+const keyDirs={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+addEventListener('keydown',e=>{if(!$('skillOverlay').classList.contains('hidden'))return;
+const k=keyDirs[e.key.toLowerCase()];if(k){e.preventDefault();keys.add(k)}
+if(e.key===' '&&enemy&&!e.repeat){e.preventDefault();attack()}});
+addEventListener('keyup',e=>{const k=keyDirs[e.key.toLowerCase()];if(k)keys.delete(k)});
+addEventListener('blur',()=>{keys.clear();resetJoy()});
+requestAnimationFrame(loop);
 })();
 </script>
-</body></html>
+</body>
+</html>
