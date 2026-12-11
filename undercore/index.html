@@ -810,8 +810,8 @@ let chars=partyIds.map(id=>roster.find(c=>c.id===id));
 let activeChar=0,switchReadyAt=0;
 for(const c of roster){c.built=buildPlayer(c.palette);c.built.group.visible=false;scene.add(c.built.group)}
 let players=chars.map(c=>c.built);
-// Blender-made character (test integration): replaces the primitive fallback
-// once loaded; on failure the primitive character stays.
+// Blender-made character replaces the primitive fallback when loaded.
+// If the model cannot be parsed, the primitive character remains available.
 function playModelAction(built,name,{loop=true,fade=.12,timeScale=1}={}){
  if(!built?.modelReady)return;
  const next=built.actions[name];if(!next)return;
@@ -2355,7 +2355,7 @@ player.gem.rotation.y+=dt*3;
 if(player.aura){
  player.aura.rotation.z+=dt*.72;
  const impact=attackMotion?.hit&&now-attackMotion.start<145;
- player.aura.material.opacity=impact?.58:.2+Math.sin(now/260)*.035;
+ player.aura.material.opacity=impact ? .58 : .2+Math.sin(now/260)*.035;
  player.aura.scale.setScalar(impact?1.16:1);
 }
 if(player.orbiters){
