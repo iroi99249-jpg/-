@@ -345,24 +345,6 @@ background:linear-gradient(90deg,#d3bc8e,#f3e9d2);color:#3a2f1a;white-space:nowr
   </div>
 </div>
 
-<div class="overlay hidden" id="skillOverlay">
-  <div class="modal">
-    <div class="kicker">NEW ABILITY DETECTED</div>
-    <h2>スキルを選択</h2>
-    <p id="skillMeta">今回の探索に持ち込めるのは、選んだ力だけ。</p>
-    <div class="choices" id="choices"></div>
-  </div>
-</div>
-
-<div class="overlay hidden" id="endOverlay">
-  <div class="modal">
-    <div class="kicker">SIGNAL LOST</div>
-    <h2 id="endTitle">探索終了</h2>
-    <p id="endReport"></p>
-    <button class="bigbtn" id="retryBtn">もう一度探索する</button>
-  </div>
-</div>
-
 <div class="overlay hidden" id="shopOverlay">
   <div class="modal">
     <div class="kicker">VILLAGE SHOP</div>
@@ -422,35 +404,6 @@ hurt(){tone(220,.16,'sawtooth',.08,90)},dash(){noiseBurst(.18,.06,700)},
 pickup(){tone(880,.1,'sine',.09,1320)},
 level(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.11),i*80))},
 thunder(){noiseBurst(.25,.16,3200);tone(90,.25,'sawtooth',.08,40)}};
-
-// ---------- skills ----------
-const skills=[
-{id:'edge',name:'鋭刃',type:'OFFENSE',desc:'攻撃力 +2。',apply:p=>p.atk+=2},
-{id:'vamp',name:'捕食',type:'OFFENSE',desc:'敵を倒すたびHPを2回復する。',apply:p=>p.onKillHeal+=2},
-{id:'shell',name:'深殻',type:'DEFENSE',desc:'敵から受けるダメージを2軽減する。',apply:p=>p.armor+=2},
-{id:'surge',name:'過充電',type:'OFFENSE',desc:'攻撃力 +1。最大HP +5。',apply:p=>{p.atk+=1;p.maxHp+=5;p.hp+=5}},
-{id:'scavenge',name:'回収機構',type:'UTILITY',desc:'撃破時のシャード +2。',apply:p=>p.shardBonus+=2},
-{id:'focus',name:'一点集中',type:'OFFENSE',desc:'攻撃力 +3。ただし回復量が2減る。',apply:p=>{p.atk+=3;p.healPenalty+=2}},
-{id:'pulse',name:'再生脈動',type:'DEFENSE',desc:'最大HP +8。HPを8回復する。',apply:p=>{p.maxHp+=8;p.hp=Math.min(p.maxHp,p.hp+8)}},
-{id:'echo',name:'残響連鎖',type:'OFFENSE',desc:'25%の確率で斬撃に追加ダメージ +4。',apply:p=>p.echo=true},
-{id:'breaker',name:'巨獣殺し',type:'OFFENSE',desc:'エリートへのダメージ +5。',apply:p=>p.eliteBonus+=5},
-{id:'medic',name:'野戦医療',type:'UTILITY',desc:'回復量 +5。',apply:p=>p.restBonus+=5},
-{id:'fortune',name:'幸運の核',type:'UTILITY',desc:'撃破時のシャード +1。最大HP +3。',apply:p=>{p.onKillShards+=1;p.maxHp+=3;p.hp+=3}},
-{id:'counter',name:'反撃機構',type:'DEFENSE',desc:'被弾時、敵に2ダメージを返す。',apply:p=>p.thorns+=2},
-{id:'wave',name:'残響刃',type:'ARCANE',desc:'斬撃のたびに貫通する衝撃波を飛ばす。',apply:p=>p.wave=true},
-{id:'nova',name:'深層旋風',type:'ARCANE',desc:'4秒ごとに周囲の敵を吹き飛ばす衝撃波を放つ。',apply:p=>p.nova=true},
-{id:'thunder',name:'落雷',type:'ARCANE',desc:'3秒ごとにランダムな敵へ雷が落ちる。',apply:p=>p.thunder=true},
-{id:'orbs',name:'衛星オーブ',type:'ARCANE',desc:'周囲を回る光球が触れた敵を焼く。',apply:p=>p.orbs+=2},
-{id:'boots',name:'疾風の靴',type:'UTILITY',desc:'移動速度 +18%。ダッシュの再使用が速くなる。',apply:p=>{p.speedMul*=1.18;p.dashCdMul*=.7}}
-];
-const skillIcons={edge:'🗡',vamp:'🩸',shell:'🛡',surge:'⚡',scavenge:'◆',focus:'◎',pulse:'💚',echo:'〰',breaker:'🔨',medic:'✚',fortune:'🍀',counter:'↩',wave:'🌊',nova:'🌀',thunder:'🌩',orbs:'🔮',boots:'👢','reward-heal':'💧','reward-shard':'◆','reward-atk':'🗡'};
-const enemyTypes=[
-{kind:'CAVE CRAWLER',desc:'草むらを這う高速の捕食者。',hp:9,atk:3,shard:3,speed:3.0},
-{kind:'HOLLOW STALKER',desc:'溜めてから一気に突進してくる影。',hp:12,atk:4,shard:4,speed:2.4},
-{kind:'IRON WRAITH',desc:'吹き飛ばない重装甲の亡霊。',hp:20,atk:5,shard:6,speed:2.0},
-{kind:'ABYSSAL MITE',desc:'深層から這い出した異形。',hp:11,atk:3,shard:4,speed:2.6},
-{kind:'SLIME',desc:'ぷにぷに跳ねる元素スライム。同元素は効かない。',hp:10,atk:2,shard:3,speed:2.2}
-];
 
 // ---------- three setup ----------
 const WORLD_R=54;
@@ -1040,19 +993,6 @@ const mesh=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xfff7ae,transp
 scene.add(mesh);
 effects.push({mesh,t0:performance.now(),life:300,type:'bolt'});
 }
-const orbMeshes=[];
-function syncOrbs(now){
-while(orbMeshes.length<(p?p.orbs:0)){
-const m=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),
-new THREE.MeshStandardMaterial({color:0xaef7ff,emissive:0x2b93a8,emissiveIntensity:1.6,flatShading:true}));
-scene.add(m);orbMeshes.push(m)}
-orbMeshes.forEach((m,i)=>{
-m.visible=!!p&&i<p.orbs;
-if(!m.visible)return;
-const a=now/420+i*(Math.PI*2/Math.max(1,p.orbs));
-m.position.set(playerPos.x+Math.cos(a)*1.9,groundH(playerPos.x,playerPos.z)+1.25+Math.sin(now/300+i)*.18,playerPos.z+Math.sin(a)*1.9)});
-}
-
 // ---------- party switching ----------
 function renderParty(){
 const box=$('party');if(!box)return;
