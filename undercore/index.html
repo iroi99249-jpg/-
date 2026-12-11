@@ -327,7 +327,7 @@ button:focus-visible{outline:3px solid #fff1b8;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 </head>
 <body class="pre-start">
@@ -442,6 +442,8 @@ button:focus-visible{outline:3px solid #fff1b8;outline-offset:3px}
 
 <script type="module">
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -637,35 +639,35 @@ const cloakMat=new THREE.MeshStandardMaterial({color:palette.cloak??0x2e6f8e,fla
 const cloakDarkMat=new THREE.MeshStandardMaterial({color:palette.cloakDark??0x1d4a63,flatShading:true,roughness:.9});
 const scarfMat=new THREE.MeshStandardMaterial({color:palette.scarf??0xff8fa3,flatShading:true,roughness:.8});
 const gemMat2=new THREE.MeshStandardMaterial({color:palette.gem??0x72e7ef,emissive:palette.gem??0x2b93a8,emissiveIntensity:.9,flatShading:true});
-const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+const g=new THREE.Group(),body=new THREE.Group(),prim=new THREE.Group();g.add(body);body.add(prim);
 const cloak=new THREE.Mesh(new THREE.ConeGeometry(.52,1.25,8),cloakMat);
-cloak.position.y=.72;body.add(cloak);
+cloak.position.y=.72;prim.add(cloak);
 const belt=new THREE.Mesh(new THREE.TorusGeometry(.34,.07,6,12),MAT.gold);
-belt.rotation.x=Math.PI/2;belt.position.y=.78;body.add(belt);
+belt.rotation.x=Math.PI/2;belt.position.y=.78;prim.add(belt);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),MAT.skin);
-head.position.y=1.52;body.add(head);
+head.position.y=1.52;prim.add(head);
 const hood=new THREE.Mesh(new THREE.ConeGeometry(.46,.78,8),cloakDarkMat);
-hood.position.set(0,1.78,-.06);hood.rotation.x=.22;body.add(hood);
+hood.position.set(0,1.78,-.06);hood.rotation.x=.22;prim.add(hood);
 for(const sx of[-1,1]){
 const ear=new THREE.Mesh(new THREE.ConeGeometry(.13,.34,5),cloakDarkMat);
-ear.position.set(sx*.24,2.02,0);ear.rotation.z=-sx*.25;body.add(ear);
+ear.position.set(sx*.24,2.02,0);ear.rotation.z=-sx*.25;prim.add(ear);
 const eye=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),MAT.eye);
-eye.position.set(sx*.13,1.56,.3);body.add(eye);
+eye.position.set(sx*.13,1.56,.3);prim.add(eye);
 }
 const scarf=new THREE.Mesh(new THREE.TorusGeometry(.3,.11,6,12),scarfMat);
-scarf.rotation.x=Math.PI/2;scarf.position.y=1.28;body.add(scarf);
+scarf.rotation.x=Math.PI/2;scarf.position.y=1.28;prim.add(scarf);
 const tail=new THREE.Mesh(new THREE.BoxGeometry(.2,.62,.06),scarfMat);
-tail.position.set(.18,.98,-.34);tail.rotation.x=.35;body.add(tail);
-const staffPivot=new THREE.Group();staffPivot.position.set(.48,1.15,.08);body.add(staffPivot);
+tail.position.set(.18,.98,-.34);tail.rotation.x=.35;prim.add(tail);
+const staffPivot=new THREE.Group();staffPivot.position.set(.48,1.15,.08);prim.add(staffPivot);
 const staff=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.7,6),MAT.wood);
 staff.position.y=.25;staffPivot.add(staff);
 const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.17,0),gemMat2);
 gem.position.y=1.18;staffPivot.add(gem);
 const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.55,6),cloakMat);
-arm.position.set(.42,1.08,.05);arm.rotation.z=.5;body.add(arm);
+arm.position.set(.42,1.08,.05);arm.rotation.z=.5;prim.add(arm);
 const limbs=[];
 for(const sx of[-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,.62,6),cloakDarkMat);
-leg.position.set(sx*.2,.12,.02);body.add(leg);limbs.push(leg)}
+leg.position.set(sx*.2,.12,.02);prim.add(leg);limbs.push(leg)}
 const light=new THREE.PointLight(palette.gem??0x72e7ef,5,8,1.8);light.position.y=2;g.add(light);
 // glider wings (shown while gliding)
 const wings=new THREE.Group();
@@ -675,7 +677,7 @@ const w=new THREE.Mesh(new THREE.ConeGeometry(.55,2.1,4),wingMat);
 w.scale.set(1,1,.14);w.position.set(sx*1.15,1.75,-.25);
 w.rotation.z=sx*1.35;wings.add(w)}
 wings.visible=false;body.add(wings);
-return shadowed(g),{group:g,body,staffPivot,gem,wings,scarf,tail,limbs,arm};
+return shadowed(g),{group:g,body,prim,staffPivot,gem,wings,scarf,tail,limbs,arm,palette,mixer:null,actions:{},currentAction:null,modelReady:false};
 }
 function buildEnemyMesh(kind,elite){
 const g=new THREE.Group();
@@ -808,6 +810,35 @@ let chars=partyIds.map(id=>roster.find(c=>c.id===id));
 let activeChar=0,switchReadyAt=0;
 for(const c of roster){c.built=buildPlayer(c.palette);c.built.group.visible=false;scene.add(c.built.group)}
 let players=chars.map(c=>c.built);
+// Blender-made character (test integration): replaces the primitive fallback
+// once loaded; on failure the primitive character stays.
+function playModelAction(built,name,{loop=true,fade=.12,timeScale=1}={}){
+ if(!built?.modelReady)return;
+ const next=built.actions[name];if(!next)return;
+ if(built.currentAction===next&&loop)return;
+ next.reset();next.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);
+ next.clampWhenFinished=!loop;next.timeScale=timeScale;next.enabled=true;
+ if(built.currentAction&&built.currentAction!==next)next.crossFadeFrom(built.currentAction,fade,false);
+ next.play();built.currentAction=next;
+}
+import('./assets/player-model.js').then(({PLAYER_GLB_BASE64})=>{
+ const bin=atob(PLAYER_GLB_BASE64),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ new GLTFLoader().parse(bytes.buffer,'',gltf=>{
+ for(const c of roster){
+  const built=c.built,model=SkeletonUtils.clone(gltf.scene);
+  model.scale.setScalar(.92);
+  const tint={CloakTeal:c.palette.cloak,CloakDark:c.palette.cloakDark,ScarfPink:c.palette.scarf,GemCyan:c.palette.gem};
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;
+   if(o.material?.name in tint){o.material=o.material.clone();o.material.color.setHex(tint[o.material.name]);
+    if(o.material.emissive&&o.material.name==='GemCyan')o.material.emissive.setHex(c.palette.gem)}}});
+  built.body.add(model);built.prim.visible=false;
+  built.mixer=new THREE.AnimationMixer(model);
+  for(const clip of gltf.animations)built.actions[clip.name]=built.mixer.clipAction(clip);
+  built.modelReady=true;playModelAction(built,'Idle',{fade:0});
+ }
+},err=>console.warn('Blender model failed to load; keeping primitive character',err));
+}).catch(err=>console.warn('Blender model failed to load; keeping primitive character',err));
 let player=players[0];player.group.visible=true;
 let fate=8,pity=0,oculi=0,staminaMax=100,shield=0;
 const SAVE_KEY='undercore-account',SAVE_VERSION=1;
@@ -1945,6 +1976,9 @@ function launchAttackMotion(now,type,hit){
  const previous=attackMotion,from=previous?attackSample(attackKeys[previous.type],clamp((now-previous.start)/previous.duration,0,1)):null;
  const duration=attackDurations[type],motion={type,start:now,duration,hit,lastStep:0,from};
  player.staffPivot.userData.attackMotion=motion;attackMotion=motion;
+ const clipName=type===6?'Plunge':type===5?'Heavy':'Attack'+type;
+ const clip=player.actions?.[clipName]?.getClip();
+ playModelAction(player,clipName,{loop:false,fade:.05,timeScale:clip?clip.duration/(duration/1000):1});
 }
 function currentAttackPose(motion,progress){
  const pose=attackSample(attackKeys[motion.type],progress);
@@ -2266,6 +2300,8 @@ if(attackMotion){
 if(attackMotion?.hit&&now-attackMotion.start<95)player.gem.material.emissiveIntensity=2.4;
 else player.gem.material.emissiveIntensity=.9+Math.sin(now/150)*.12;
 player.gem.rotation.y+=dt*3;
+if(player.modelReady){player.mixer.update(dt);
+ if(!attackMotion)playModelAction(player,speed>0&&playerY===0?'Run':'Idle',{fade:.18,timeScale:speed>0?clamp(speed/5,.8,1.6):1});}
 }
 function updateCamera(dt,now){
 const dist=innerWidth<760&&innerHeight>innerWidth?13.5:11.5;
