@@ -57,6 +57,12 @@ button:disabled{opacity:.38;cursor:not-allowed}
 .pill.primary{border-color:#4fb9c9;background:linear-gradient(120deg,rgba(26,101,119,.9),rgba(29,78,105,.9));color:#fff}
 .attackbig{width:98px;height:98px;border-radius:50%;border:1px solid #8a4a5c;background:radial-gradient(circle at 35% 30%,rgba(124,50,71,.95),rgba(69,28,43,.95) 70%);font-size:17px;font-weight:800;letter-spacing:.14em;box-shadow:0 10px 28px #0008;touch-action:manipulation}
 .attackbig:not(:disabled){border-color:var(--red);box-shadow:0 10px 28px #0008,0 0 24px #ff718766}
+.dashbtn{width:66px;height:66px;border-radius:50%;border:1px solid rgba(114,231,239,.6);background:radial-gradient(circle at 35% 30%,rgba(38,110,130,.95),rgba(16,48,66,.95) 70%);font-size:11px;font-weight:800;box-shadow:0 10px 28px #0008;touch-action:manipulation}
+.dashbtn.cooling{opacity:.35}
+#banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);z-index:5;font-size:clamp(26px,6vw,52px);font-weight:900;letter-spacing:.18em;color:#dffcff;text-shadow:0 0 30px #72e7ef,0 2px 10px #000;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center;white-space:nowrap}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#comboHud{position:fixed;right:calc(18px + env(safe-area-inset-right));top:calc(96px + env(safe-area-inset-top));z-index:3;font-size:22px;font-weight:900;color:var(--gold);text-shadow:0 0 16px #ffd47b88,0 2px 6px #000;pointer-events:none;text-align:right}
+.choice .icon{font-size:34px;line-height:1.2;display:block}
 .overlay{position:fixed;inset:0;background:rgba(3,8,17,.82);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px;z-index:6}
 .modal{width:min(720px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(145deg,#172942,#0c1625);border:1px solid #3c657b;border-radius:20px;padding:24px;box-shadow:0 25px 100px #0009}
 .eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.24em;font-weight:800}
@@ -132,13 +138,16 @@ button:disabled{opacity:.38;cursor:not-allowed}
   <div class="ebar"><i id="enemyBar"></i></div>
   <p id="enemyDesc">探索を開始すると敵性反応を検知します。</p>
 </div>
+<div id="banner"></div>
+<div id="comboHud"></div>
 <div class="hud" id="logHud"><div id="log"><div>システム待機中。探索を開始してください。</div></div></div>
 <div id="moveControls" class="hidden">
   <div class="joystick" id="joystick" role="application" aria-label="移動ジョイスティック"><div class="joyknob" id="joyKnob"></div></div>
   <div class="actions">
+    <button class="pill" id="soundBtn">音 ON</button>
     <button class="pill primary" id="exploreBtn">敵を呼ぶ</button>
     <button class="pill" id="restBtn" disabled>回復する</button>
-    <button class="attackbig" id="attackBtn" disabled>攻撃</button>
+    <div style="display:flex;align-items:flex-end;gap:10px"><button class="dashbtn" id="dashBtn">ダッシュ</button><button class="attackbig" id="attackBtn" disabled>攻撃</button></div>
   </div>
 </div>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -146,7 +155,7 @@ button:disabled{opacity:.38;cursor:not-allowed}
   <div class="eyebrow">UNKNOWN ZONE / ENTRY POINT</div>
   <h2>UNDERCORE</h2>
   <p>地下深層に眠る未知の領域を探索せよ。敵はリアルタイムで襲ってくる。左スティックで動き回り、攻撃ボタンで斬り倒し、レベルアップでスキルを選んでビルドを組み上げよ。各階層の討伐ノルマを達成すると深層へ進む。</p>
-  <p>操作：左ジョイスティックで移動／右の丸ボタン長押しで連続攻撃（PCはWASD・矢印キー長押し、Space長押しで攻撃）。<b>横画面推奨</b>です。</p>
+  <p>操作：左ジョイスティックで移動／右の丸ボタン長押しで連続攻撃／ダッシュで回避（PCはWASD・矢印、Space攻撃、Shiftダッシュ）。<b>横画面推奨</b>です。</p>
   <button class="bigbtn" id="startBtn">潜行を開始する　→</button>
 </div></div>
 <div id="rotateOverlay"><div>
@@ -185,7 +194,12 @@ const skills=[
 {id:'breaker',name:'装甲破壊',type:'OFFENSE',desc:'攻撃力 +1。エリートへの与ダメージ +3。',apply:p=>{p.atk++;p.eliteBonus+=3}},
 {id:'medic',name:'応急処置',type:'SUSTAIN',desc:'回復量 +4。',apply:p=>p.healBonus+=4},
 {id:'fortune',name:'深層の幸運',type:'UTILITY',desc:'シャード獲得量 +1。',apply:p=>p.shardBonus++},
-{id:'counter',name:'反撃機構',type:'DEFENSE',desc:'被弾時、敵に2ダメージを返す。',apply:p=>p.thorns+=2}
+{id:'counter',name:'反撃機構',type:'DEFENSE',desc:'被弾時、敵に2ダメージを返す。',apply:p=>p.thorns+=2},
+{id:'wave',name:'残響刃',type:'ARCANE',desc:'斬撃のたびに貫通する衝撃波を飛ばす。',apply:p=>p.wave=true},
+{id:'nova',name:'深層旋風',type:'ARCANE',desc:'4秒ごとに周囲の敵を吹き飛ばす衝撃波を放つ。',apply:p=>p.nova=true},
+{id:'thunder',name:'落雷',type:'ARCANE',desc:'3秒ごとにランダムな敵へ雷が落ちる。',apply:p=>p.thunder=true},
+{id:'orbs',name:'衛星オーブ',type:'ARCANE',desc:'周囲を回る光球が触れた敵を焼く。',apply:p=>p.orbs+=2},
+{id:'boots',name:'疾風の靴',type:'UTILITY',desc:'移動速度 +18%。ダッシュの再使用が速くなる。',apply:p=>{p.speedMul*=1.18;p.dashCdMul*=.7}}
 ];
 const rewards=[
 {id:'reward-heal',name:'深層の雫',type:'REWARD',desc:'HPを10回復する。',apply:p=>p.hp=Math.min(p.maxHp,p.hp+10)},
@@ -200,20 +214,21 @@ const enemyTypes=[
 ];
 let p=null,enemies=[],room=0,map=[],playerPos={x:1.5,y:1.5},turn=0,awaitingSkill=false,runId=0;
 let spawnTimer=0,floorKills=0,quota=6,level=1,xp=0,xpNeed=3,nextAttackAt=0,attacking=false,iframesUntil=0;
+let projectiles=[],pickups=[],particles=[],combo=0,comboUntil=0,swing=0,dashUntil=0,dashReadyAt=0,dashDir={x:1,y:0},novaTimer=4,thunderTimer=3,waveSpawned=false;
 let joy={x:0,y:0},keys=new Set(),lastTile='1,1',facing=0,lastFrame=performance.now();
 let cam={x:0,y:0},camSnap=true,walkPhase=0,moving=false,effects=[],floats=[],shake=0,hurtAt=-9999,enemyFlashAt=-9999;
 function log(t,cls=''){const el=document.createElement('div');el.textContent=t;if(cls)el.className=cls;$('log').prepend(el);while($('log').children.length>18)$('log').lastChild.remove()}
 function start(){runId++;
-p={hp:30,maxHp:30,atk:5,armor:0,shards:0,floor:1,kills:0,skills:[],onKillHeal:0,onKillShards:0,healPenalty:0,healBonus:0,shardBonus:0,eliteBonus:0,echo:false,thorns:0,usedRest:false};
-enemies=[];room=0;turn=0;awaitingSkill=false;effects=[];floats=[];spawnTimer=3.5;floorKills=0;quota=6;level=1;xp=0;xpNeed=3;attacking=false;iframesUntil=0;
+p={hp:30,maxHp:30,atk:5,armor:0,shards:0,floor:1,kills:0,skills:[],onKillHeal:0,onKillShards:0,healPenalty:0,healBonus:0,shardBonus:0,eliteBonus:0,echo:false,thorns:0,usedRest:false,wave:false,nova:false,thunder:false,orbs:0,speedMul:1,dashCdMul:1};
+enemies=[];room=0;turn=0;awaitingSkill=false;effects=[];floats=[];projectiles=[];pickups=[];particles=[];combo=0;swing=0;novaTimer=4;thunderTimer=3;waveSpawned=false;spawnTimer=3.5;floorKills=0;quota=6;level=1;xp=0;xpNeed=3;attacking=false;iframesUntil=0;
 map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';camSnap=true;resetJoy();keys.clear();
 $('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');$('skillOverlay').classList.add('hidden');
 $('moveControls').classList.remove('hidden');
 $('exploreBtn').disabled=false;$('attackBtn').disabled=false;$('restBtn').disabled=false;
 $('runLabel').textContent='RUN #'+String(runId).padStart(3,'0');
 $('log').innerHTML='';log('潜行開始。未知の領域へ進入した。','good');spawnEnemy();render()}
-function makeMap(){const w=9,h=7,a=Array.from({length:h},()=>Array(w).fill(0));
-for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x===0||y===0||x===w-1||y===h-1)a[y][x]=1;else a[y][x]=Math.random()<.12?1:0}
+function makeMap(){const w=13,h=10,a=Array.from({length:h},()=>Array(w).fill(0));
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x===0||y===0||x===w-1||y===h-1)a[y][x]=1;else a[y][x]=Math.random()<.10?1:0}
 a[1][1]=0;a[h-2][w-2]=0;
 // guarantee the goal tile is reachable; carve an L corridor if it is not
 const seen=new Set(['1,1']),q=[[1,1]];
@@ -231,7 +246,7 @@ ctx.strokeStyle='rgba(80,130,165,.16)';ctx.lineWidth=1;ctx.strokeRect(a.x+.5,a.y
 const h=hash(x,y);
 if(h<.3){ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();const cx=a.x+t*(.25+h),cy=a.y+th*.5;ctx.moveTo(cx,cy);ctx.lineTo(cx+t*.18,cy+th*.18);ctx.lineTo(cx+t*.3,cy+th*.05);ctx.stroke()}
 if(h>.82){ctx.fillStyle='rgba(114,231,239,.20)';ellipse(a.x+t*.72,a.y+th*.34,2.2,1.4);ctx.fill()}
-if(x===7&&y===5){const pulse=.5+.5*Math.sin(now/420);ctx.strokeStyle=`rgba(114,231,239,${.45+.4*pulse})`;ctx.lineWidth=2.5;ellipse(a.x+t/2,a.y+th/2,t*.34,th*.34);ctx.stroke();ctx.strokeStyle=`rgba(162,245,207,${.25+.3*pulse})`;ellipse(a.x+t/2,a.y+th/2,t*(.2+.05*pulse),th*(.2+.05*pulse));ctx.stroke()}}
+}
 function drawWall(x,y){const a=project(x,y),t=a.t,th=a.th,wh=t*0.42,topY=a.y-wh;
 ctx.fillStyle='rgba(0,0,0,.4)';ellipse(a.x+t/2,a.y+th*.92,t*.52,th*.2);ctx.fill();
 // front face
@@ -274,7 +289,8 @@ ctx.restore()}
 function drawEnemy(e,now){const a=project(e.x,e.y),s=a.t*(e.elite?1.22:1);
 const spawnK=Math.min(1,(now-e.spawnAt)/380);
 if(spawnK<1){ctx.strokeStyle=`rgba(255,113,135,${.8*(1-spawnK)})`;ctx.lineWidth=3;ellipse(a.x,a.y,a.t*(.55-.25*spawnK),a.th*(.55-.25*spawnK));ctx.stroke()}
-const bob=Math.sin(now/380+e.phase)*s*.03,flash=now-e.flashAt<130;
+const bob=Math.sin(now/380+e.phase)*s*.03,flash=now-e.flashAt<130||e.state==='windup';
+if(e.state==='windup'){ctx.strokeStyle='rgba(255,80,100,.8)';ctx.lineWidth=3;ellipse(a.x,a.y,s*.5,s*.18);ctx.stroke()}
 ctx.fillStyle='rgba(0,0,0,.5)';ellipse(a.x,a.y+s*.06,s*.36,s*.11);ctx.fill();
 ctx.save();ctx.translate(a.x,a.y-bob);
 const body=flash?'#ffd7de':'#2a1626',accent=flash?'#ffffff':'#ff7187';
@@ -307,9 +323,40 @@ ctx.restore();
 const bw=s*.72,bx=a.x-bw/2,by=a.y-s*1.28;
 ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-1,by-1,bw+2,7);
 ctx.fillStyle='#ff7187';ctx.fillRect(bx,by,bw*Math.max(0,e.hp/e.maxHp),5)}
+function drawPickup(pk,now){const a=project(pk.x,pk.y),s=a.t,bobY=Math.sin(now/300+pk.phase)*s*.05;
+ctx.save();ctx.translate(a.x,a.y-s*.22+bobY);
+if(pk.kind==='heart'){ctx.fillStyle='#ff8fa3';ctx.shadowColor='#ff7187';ctx.shadowBlur=14;
+ctx.beginPath();ctx.moveTo(0,s*.16);ctx.bezierCurveTo(-s*.3,-s*.05,-s*.16,-s*.3,0,-s*.14);ctx.bezierCurveTo(s*.16,-s*.3,s*.3,-s*.05,0,s*.16);ctx.fill()}
+else{ctx.fillStyle='#ffd47b';ctx.shadowColor='#ffd47b';ctx.shadowBlur=12;ctx.rotate(now/500+pk.phase);
+ctx.beginPath();ctx.moveTo(0,-s*.16);ctx.lineTo(s*.11,0);ctx.lineTo(0,s*.16);ctx.lineTo(-s*.11,0);ctx.closePath();ctx.fill()}
+ctx.restore()}
+function drawParticles(now){particles=particles.filter(pt=>now-pt.t0<pt.life);
+for(const pt of particles){const k=(now-pt.t0)/pt.life;
+const wx=pt.x+pt.vx*(now-pt.t0)/1000,wy=pt.y+pt.vy*(now-pt.t0)/1000-pt.grav*k*k;
+const a=project(wx,wy);ctx.globalAlpha=1-k;ctx.fillStyle=pt.color;
+ellipse(a.x,a.y,pt.size*(1-k*.6),pt.size*(1-k*.6));ctx.fill()}
+ctx.globalAlpha=1}
+function drawProjectiles(now){for(const pr of projectiles){const a=project(pr.x,pr.y),s=a.t;
+ctx.save();ctx.translate(a.x,a.y-s*.5);ctx.rotate(pr.dir);
+ctx.strokeStyle='#aef7ff';ctx.lineWidth=5;ctx.shadowColor='#72e7ef';ctx.shadowBlur=18;
+ctx.beginPath();ctx.arc(0,0,s*.42,-1.15,1.15);ctx.stroke();
+ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;
+ctx.beginPath();ctx.arc(0,0,s*.34,-1,1);ctx.stroke();ctx.restore()}}
+function drawOrbs(now){if(!p||!p.orbs)return;const s=tileSize();
+for(let i=0;i<p.orbs;i++){const ang=now/420+i*(Math.PI*2/p.orbs);
+const a=project(playerPos.x+Math.cos(ang)*1.05,playerPos.y+Math.sin(ang)*1.05);
+ctx.fillStyle='#aef7ff';ctx.shadowColor='#72e7ef';ctx.shadowBlur=18;
+ellipse(a.x,a.y-s*.45,s*.13,s*.13);ctx.fill();
+ctx.fillStyle='#fff';ellipse(a.x,a.y-s*.45,s*.055,s*.055);ctx.fill();ctx.shadowBlur=0}}
 function drawEffects(now){const t=tileSize();
-effects=effects.filter(e=>now-e.t0<260);
-for(const e of effects){const a=project(e.x,e.y),k=(now-e.t0)/260;
+effects=effects.filter(e=>now-e.t0<(e.life||260));
+for(const e of effects){const a=project(e.x,e.y),k=(now-e.t0)/(e.life||260);
+if(e.type==='ring'){ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#aef7ff';ctx.lineWidth=5;
+ctx.shadowColor='#72e7ef';ctx.shadowBlur=20;ellipse(a.x,a.y,a.t*(.4+2.1*k),a.th*(.4+2.1*k));ctx.stroke();ctx.restore();continue}
+if(e.type==='bolt'){ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#fff7ae';ctx.lineWidth=4;
+ctx.shadowColor='#ffd47b';ctx.shadowBlur=22;ctx.beginPath();let bx=a.x,by=a.y-a.t*3.2;ctx.moveTo(bx,by);
+for(let i=1;i<=5;i++){bx=a.x+(hash(i,e.seed)-.5)*a.t*.5*(i<5?1:0);by=a.y-a.t*3.2+a.t*2.7*i/5;ctx.lineTo(bx,by)}
+ctx.stroke();ctx.restore();continue}
 ctx.save();ctx.translate(a.x,a.y-t*.55);ctx.rotate(e.dir);ctx.globalAlpha=1-k;
 ctx.strokeStyle='#dffcff';ctx.lineWidth=4;ctx.shadowColor='#72e7ef';ctx.shadowBlur=14;
 ctx.beginPath();ctx.arc(0,0,t*(.35+.3*k),-1.1+k*.7,.5+k*.7);ctx.stroke();
@@ -327,13 +374,14 @@ if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);sha
 const bg=ctx.createRadialGradient(viewW/2,viewH*.42,80,viewW/2,viewH/2,Math.max(viewW,viewH)*.75);
 bg.addColorStop(0,'#0d1c2e');bg.addColorStop(1,'#04080f');ctx.fillStyle=bg;ctx.fillRect(-20,-20,viewW+40,viewH+40);
 if(p&&map.length){
-for(let y=0;y<7;y++)for(let x=0;x<9;x++)if(map[y][x]===0)drawFloorTile(x,y,now);
+for(let y=0;y<map.length;y++)for(let x=0;x<map[0].length;x++)if(map[y][x]===0)drawFloorTile(x,y,now);
+for(const pk of pickups)drawPickup(pk,now);
 const drawables=[];
-for(let y=0;y<7;y++)for(let x=0;x<9;x++)if(map[y][x]===1)drawables.push({y:y+1,fn:()=>drawWall(x,y)});
+for(let y=0;y<map.length;y++)for(let x=0;x<map[0].length;x++)if(map[y][x]===1)drawables.push({y:y+1,fn:()=>drawWall(x,y)});
 for(const e of enemies)drawables.push({y:e.y+.01,fn:()=>drawEnemy(e,now)});
 drawables.push({y:playerPos.y,fn:()=>drawPlayer(now)});
 drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
-drawEffects(now);
+drawProjectiles(now);drawEffects(now);drawOrbs(now);drawParticles(now);
 // light around player + vignette
 const a=project(playerPos.x,playerPos.y);
 const lg=ctx.createRadialGradient(a.x,a.y-a.th*.7,40,a.x,a.y-a.th*.7,Math.min(viewW,viewH)*.72);
@@ -349,6 +397,33 @@ const x=((hx*viewW+now*.008*(i%3+1))%(viewW+20))-10;
 const y=((hy*viewH-now*.012*(i%4+1))%(viewH+20)+viewH+20)%(viewH+20)-10;
 ctx.globalAlpha=.12+.25*Math.abs(Math.sin(now/900+i));ellipse(x,y,1.6,1.1);ctx.fill()}
 ctx.globalAlpha=1;ctx.restore()}
+let audioCtx=null,muted=false;
+function initAudio(){try{if(!audioCtx&&typeof AudioContext!=='undefined')audioCtx=new AudioContext();
+if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()}catch(_){}}
+function tone(freq,dur,type='sine',vol=.12,slideTo){if(!audioCtx||muted)return;
+try{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+o.type=type;o.frequency.setValueAtTime(freq,t);
+if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur)}catch(_){}}
+function noiseBurst(dur=.12,vol=.1,freq=1800){if(!audioCtx||muted)return;
+try{const len=audioCtx.sampleRate*dur,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+const src=audioCtx.createBufferSource();src.buffer=buf;
+const f=audioCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;
+const g=audioCtx.createGain();g.gain.value=vol;
+src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start()}catch(_){}}
+const sfx={slash(){noiseBurst(.1,.07,2600)},hit(){noiseBurst(.08,.12,900);tone(160,.08,'square',.05,70)},
+kill(){tone(520,.16,'triangle',.12,980);noiseBurst(.16,.1,1400)},
+hurt(){tone(220,.16,'sawtooth',.08,90)},dash(){noiseBurst(.18,.06,700)},
+pickup(){tone(880,.1,'sine',.09,1320)},level(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.11),i*80))},
+thunder(){noiseBurst(.25,.16,3200);tone(90,.25,'sawtooth',.08,40)}};
+let bannerTimer=null;
+function showBanner(text){const b=$('banner');b.textContent=text;b.classList.add('show');
+clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),1500)}
+function burst(x,y,color,n=14,speed=2.2){const now=performance.now();
+for(let i=0;i<n;i++){const ang=Math.random()*Math.PI*2,sp=speed*(.3+Math.random());
+particles.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp*.7,grav:.5,t0:now,life:380+Math.random()*320,color,size:2.5+Math.random()*3})}}
 function nearestEnemy(){let best=null,bd=1e9;
 for(const e of enemies){const d=Math.hypot(e.x-playerPos.x,e.y-playerPos.y);if(d<bd){bd=d;best=e}}
 return{enemy:best,dist:bd}}
@@ -373,8 +448,8 @@ const enemySpeed={'CAVE CRAWLER':1.15,'HOLLOW STALKER':.98,'IRON WRAITH':.75,'AB
 function spawnEnemy(manual){if(!p||p.hp<=0)return;
 const cap=Math.min(7,2+p.floor);
 if(!manual&&enemies.length>=cap)return;
-let sx=7.5,sy=5.5;
-for(let i=0;i<24;i++){const tx=1+Math.floor(Math.random()*7),ty=1+Math.floor(Math.random()*5);
+let sx=map[0].length-1.5,sy=map.length-1.5;
+for(let i=0;i<24;i++){const tx=1+Math.floor(Math.random()*(map[0].length-2)),ty=1+Math.floor(Math.random()*(map.length-2));
 if(map[ty][tx]===0&&Math.hypot(tx+.5-playerPos.x,ty+.5-playerPos.y)>=3.5){sx=tx+.5;sy=ty+.5;break}}
 const base=enemyTypes[Math.floor(Math.random()*enemyTypes.length)],scale=1+(p.floor-1)*.28;
 const e={...base,kind:base.name,x:sx,y:sy,maxHp:Math.round(base.hp*scale),hp:Math.round(base.hp*scale),
@@ -387,36 +462,49 @@ renderHud()}
 function descend(){p.floor++;map=makeMap();playerPos={x:1.5,y:1.5};lastTile='1,1';camSnap=true;
 enemies=[];floorKills=0;quota=6+(p.floor-1)*3;p.usedRest=false;spawnTimer=2.2;
 p.hp=Math.min(p.maxHp,p.hp+4);
-log('討伐ノルマ達成。SECTOR '+p.floor+' へ降下した。','good');
+log('討伐ノルマ達成。SECTOR '+p.floor+' へ降下した。','good');showBanner('SECTOR '+String(p.floor).padStart(2,'0'));sfx.level();
 floats.push({text:'SECTOR '+p.floor,x:playerPos.x,y:playerPos.y,t0:performance.now(),color:'#72e7ef'});
 spawnEnemy()}
 function killEnemy(e){enemies=enemies.filter(x=>x!==e);p.kills++;floorKills++;
-const gain=e.shard+p.shardBonus+p.onKillShards;p.shards+=gain;
+const now=performance.now();
+combo=now<comboUntil?combo+1:1;comboUntil=now+3000;
+const gain=e.shard+p.shardBonus+p.onKillShards;
+pickups.push({kind:'gem',x:e.x,y:e.y,value:gain,phase:Math.random()*6.28,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4});
+if(Math.random()<.18)pickups.push({kind:'heart',x:e.x+.3,y:e.y,value:4,phase:Math.random()*6.28,vx:.6,vy:-.4});
 p.hp=Math.min(p.maxHp,p.hp+p.onKillHeal);
 xp+=e.elite?2:1;
-floats.push({text:'+◆'+gain,x:e.x,y:e.y,t0:performance.now(),color:'#ffd47b'});
+burst(e.x,e.y,e.elite?'#ffd47b':'#ff8fa3',e.elite?30:16,e.elite?3.2:2.2);
+shake=Math.max(shake,e.elite?9:4);sfx.kill();
+if(combo>0&&combo%5===0){p.shards+=2;floats.push({text:combo+' COMBO +◆2',x:playerPos.x,y:playerPos.y,t0:now,color:'#ffd47b'});showBanner(combo+' COMBO')}
 log(e.name+' を撃破。','good');
+if(!waveSpawned&&floorKills>=Math.ceil(quota/2)){waveSpawned=true;showBanner('増援接近');log('増援が接近している。','bad');spawnEnemy(true);spawnEnemy(true);spawnEnemy(true)}
 if(floorKills>=quota)descend();
-if(xp>=xpNeed&&p.hp>0){xp-=xpNeed;level++;xpNeed+=2;log('レベルアップ！ Lv'+level,'good');offerSkill()}
+if(xp>=xpNeed&&p.hp>0){xp-=xpNeed;level++;xpNeed+=2;log('レベルアップ！ Lv'+level,'good');showBanner('LEVEL UP');sfx.level();offerSkill()}
 renderHud()}
 function playerAttack(){const now=performance.now();
 if(!p||p.hp<=0||awaitingSkill||now<nextAttackAt)return;
 if(!$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.contains('hidden'))return;
-nextAttackAt=now+380;
+nextAttackAt=now+360;swing=(swing+1)%3;const heavy=swing===0;
 const{enemy:near,dist}=nearestEnemy();
-if(near&&dist<=1.7)facing=Math.atan2(near.y-playerPos.y,near.x-playerPos.x);
+if(near&&dist<=1.8)facing=Math.atan2(near.y-playerPos.y,near.x-playerPos.x);
 effects.push({x:playerPos.x+Math.cos(facing)*.75,y:playerPos.y+Math.sin(facing)*.75,dir:facing,t0:now});
+sfx.slash();
+if(p.wave)projectiles.push({x:playerPos.x+Math.cos(facing)*.8,y:playerPos.y+Math.sin(facing)*.8,dir:facing,until:now+750,hit:new Set()});
 const echoHit=p.echo&&Math.random()<.25;
 if(echoHit)log('残響連鎖！追加ダメージ +4','good');
+const range=heavy?1.75:1.5;
 const hits=enemies.filter(e=>{const d=Math.hypot(e.x-playerPos.x,e.y-playerPos.y);
-if(d>1.5)return false;if(d<.75)return true;
+if(d>range)return false;if(d<.75)return true;
 let diff=Math.abs(Math.atan2(e.y-playerPos.y,e.x-playerPos.x)-facing);
-if(diff>Math.PI)diff=2*Math.PI-diff;return diff<=1.3});
-for(const e of hits){const damage=p.atk+(e.elite?p.eliteBonus:0)+(echoHit?4:0);
-e.hp-=damage;e.flashAt=now;
-floats.push({text:'-'+damage,x:e.x,y:e.y,t0:now,color:'#dffcff'});
-const kx=e.x+Math.cos(facing)*.45,ky=e.y+Math.sin(facing)*.45;
+if(diff>Math.PI)diff=2*Math.PI-diff;return diff<=(heavy?1.6:1.3)});
+for(const e of hits){const damage=Math.round((p.atk+(e.elite?p.eliteBonus:0)+(echoHit?4:0))*(heavy?1.5:1));
+e.hp-=damage;e.flashAt=now;sfx.hit();
+floats.push({text:'-'+damage,x:e.x,y:e.y,t0:now,color:heavy?'#ffd47b':'#dffcff'});
+burst(e.x,e.y,'#aef7ff',heavy?12:7,1.8);
+const kb=(heavy?.7:.45)*(e.kind==='IRON WRAITH'?.25:1);
+const kx=e.x+Math.cos(facing)*kb,ky=e.y+Math.sin(facing)*kb;
 if(canStand(kx,e.y))e.x=kx;if(canStand(e.x,ky))e.y=ky}
+if(hits.length&&heavy)shake=Math.max(shake,5);
 for(const e of hits)if(e.hp<=0)killEnemy(e);
 renderHud()}
 function updateEnemies(dt){const now=performance.now();
@@ -425,14 +513,21 @@ if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(1.8,3.4-p.floor*.2)}
 for(const e of enemies){
 if(now-e.spawnAt<380)continue;
 const dx=playerPos.x-e.x,dy=playerPos.y-e.y,d=Math.hypot(dx,dy);
-if(d>0.62){const vx=dx/d*e.speed*dt,vy=dy/d*e.speed*dt;
-if(canStand(e.x+vx,e.y))e.x+=vx;
-if(canStand(e.x,e.y+vy))e.y+=vy}
+let mx=0,my=0;
+if(e.kind==='HOLLOW STALKER'){
+if(e.state==='windup'){if(now>=e.stateUntil){e.state='lunge';e.stateUntil=now+340;e.lungeX=dx/(d||1);e.lungeY=dy/(d||1)}}
+else if(e.state==='lunge'){mx=e.lungeX*4.6*dt;my=e.lungeY*4.6*dt;if(now>=e.stateUntil){e.state='chase';e.nextLungeAt=now+2200}}
+else if(d<2.6&&d>.8&&now>=(e.nextLungeAt||0)){e.state='windup';e.stateUntil=now+480}
+else if(d>0.62){mx=dx/d*e.speed*dt;my=dy/d*e.speed*dt}
+}else if(d>0.62){mx=dx/d*e.speed*dt;my=dy/d*e.speed*dt;
+if(e.kind==='CAVE CRAWLER'){const zig=Math.sin(now/170+e.phase)*.75;mx+=-dy/d*zig*dt;my+=dx/d*zig*dt}}
+if(canStand(e.x+mx,e.y))e.x+=mx;
+if(canStand(e.x,e.y+my))e.y+=my
 if(d<0.8&&now>=e.nextHitAt&&now>=iframesUntil&&p.hp>0){
 e.nextHitAt=now+1000;iframesUntil=now+800;
 const incoming=Math.max(1,e.atk-p.armor);p.hp-=incoming;hurtAt=now;shake=7;
 floats.push({text:'-'+incoming,x:playerPos.x,y:playerPos.y,t0:now,color:'#ff9aa9'});
-log(e.name+' の攻撃。'+incoming+' ダメージを受けた。','bad');
+log(e.name+' の攻撃。'+incoming+' ダメージを受けた。','bad');sfx.hurt();burst(playerPos.x,playerPos.y,'#ff8fa3',10,1.8);
 const ang=Math.atan2(playerPos.y-e.y,playerPos.x-e.x);
 const kx=playerPos.x+Math.cos(ang)*.35,ky=playerPos.y+Math.sin(ang)*.35;
 if(canStand(kx,playerPos.y))playerPos.x=kx;
@@ -450,13 +545,57 @@ if(canStand(a.x-ux*push,a.y))a.x-=ux*push;
 if(canStand(b.x+ux*push,b.y))b.x+=ux*push;
 if(canStand(a.x,a.y-uy*push))a.y-=uy*push;
 if(canStand(b.x,b.y+uy*push))b.y+=uy*push}}}
+function damageEnemy(e,damage,color){e.hp-=damage;e.flashAt=performance.now();
+floats.push({text:'-'+damage,x:e.x,y:e.y,t0:performance.now(),color:color||'#dffcff'});
+burst(e.x,e.y,'#aef7ff',8,1.8);if(e.hp<=0)killEnemy(e)}
+function updateSystems(dt){const now=performance.now();
+projectiles=projectiles.filter(pr=>now<pr.until);
+for(const pr of projectiles){pr.x+=Math.cos(pr.dir)*7.5*dt;pr.y+=Math.sin(pr.dir)*7.5*dt;
+if(map[Math.floor(pr.y)]?.[Math.floor(pr.x)]===1){pr.until=0;continue}
+for(const e of[...enemies]){if(!pr.hit.has(e)&&Math.hypot(e.x-pr.x,e.y-pr.y)<.62){pr.hit.add(e);damageEnemy(e,Math.max(2,Math.round(p.atk*.8)),'#aef7ff')}}}
+pickups=pickups.filter(pk=>{pk.x+=pk.vx*dt;pk.y+=pk.vy*dt;pk.vx*=.88;pk.vy*=.88;
+const d=Math.hypot(playerPos.x-pk.x,playerPos.y-pk.y);
+if(d<1.7){pk.x+=(playerPos.x-pk.x)*dt*7;pk.y+=(playerPos.y-pk.y)*dt*7}
+if(d<.42){if(pk.kind==='heart'){p.hp=Math.min(p.maxHp,p.hp+pk.value);
+floats.push({text:'+'+pk.value,x:playerPos.x,y:playerPos.y,t0:now,color:'#a2f5cf'})}
+else{p.shards+=pk.value;floats.push({text:'+◆'+pk.value,x:playerPos.x,y:playerPos.y,t0:now,color:'#ffd47b'})}
+sfx.pickup();renderHud();return false}return true});
+if(p.nova){novaTimer-=dt;if(novaTimer<=0){novaTimer=4;
+effects.push({type:'ring',x:playerPos.x,y:playerPos.y,t0:now,life:420});sfx.dash();
+for(const e of[...enemies]){const d=Math.hypot(e.x-playerPos.x,e.y-playerPos.y);
+if(d<2.5){const ang=Math.atan2(e.y-playerPos.y,e.x-playerPos.x);
+const kx=e.x+Math.cos(ang)*.9,ky=e.y+Math.sin(ang)*.9;
+if(canStand(kx,e.y))e.x=kx;if(canStand(e.x,ky))e.y=ky;
+damageEnemy(e,4,'#aef7ff')}}}}
+if(p.thunder&&enemies.length){thunderTimer-=dt;if(thunderTimer<=0){thunderTimer=3;
+const e=enemies[Math.floor(Math.random()*enemies.length)];
+effects.push({type:'bolt',x:e.x,y:e.y,t0:now,life:300,seed:Math.floor(Math.random()*99)});
+sfx.thunder();damageEnemy(e,7,'#fff7ae')}}
+if(p.orbs){for(let i=0;i<p.orbs;i++){const ang=now/420+i*(Math.PI*2/p.orbs);
+const ox=playerPos.x+Math.cos(ang)*1.05,oy=playerPos.y+Math.sin(ang)*1.05;
+for(const e of[...enemies])if(Math.hypot(e.x-ox,e.y-oy)<.55&&now>=(e.orbHitAt||0)){
+e.orbHitAt=now+380;damageEnemy(e,3,'#aef7ff')}}}
+if(combo&&now>=comboUntil)combo=0;
+$('comboHud').textContent=combo>=2?combo+' COMBO':'';
+$('dashBtn').classList.toggle('cooling',now<dashReadyAt)}
+function tryDash(){const now=performance.now();
+if(!p||p.hp<=0||awaitingSkill||now<dashReadyAt)return;
+if(!$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.contains('hidden'))return;
+let vx=joy.x,vy=joy.y;
+if(keys.size){vx=(keys.has('right')?1:0)-(keys.has('left')?1:0);vy=(keys.has('down')?1:0)-(keys.has('up')?1:0)}
+const l=Math.hypot(vx,vy);
+dashDir=l>.1?{x:vx/l,y:vy/l}:{x:Math.cos(facing),y:Math.sin(facing)};
+facing=Math.atan2(dashDir.y,dashDir.x);
+dashUntil=now+210;dashReadyAt=now+1500*p.dashCdMul;iframesUntil=Math.max(iframesUntil,now+280);
+sfx.dash();burst(playerPos.x,playerPos.y,'#72e7ef',10,1.4)}
 function offerSkill(){awaitingSkill=true;attacking=false;
 const pool=skills.filter(s=>!p.skills.some(x=>x.id===s.id)),picked=[];
 while(picked.length<3&&pool.length){const i=Math.floor(Math.random()*pool.length);picked.push(pool.splice(i,1)[0])}
 for(const r of rewards){if(picked.length>=3)break;picked.push(r)}
 $('choices').innerHTML='';
 picked.forEach(s=>{const b=document.createElement('button');b.className='choice';
-b.innerHTML='<em>'+s.type+'</em><b>'+s.name+'</b><small>'+s.desc+'</small>';
+const icons={edge:'🗡',vamp:'🩸',shell:'🛡',surge:'⚡',scavenge:'◆',focus:'◎',pulse:'💚',echo:'〰',breaker:'🔨',medic:'✚',fortune:'🍀',counter:'↩',wave:'🌊',nova:'🌀',thunder:'🌩',orbs:'🔮',boots:'👢','reward-heal':'💧','reward-shard':'◆','reward-atk':'🗡'};
+b.innerHTML='<span class="icon">'+(icons[s.id]||'✦')+'</span><em>'+s.type+'</em><b>'+s.name+'</b><small>'+s.desc+'</small>';
 b.onclick=()=>{s.apply(p);if(!s.id.startsWith('reward'))p.skills.push(s);awaitingSkill=false;
 $('skillOverlay').classList.add('hidden');log('スキル「'+s.name+'」を獲得した。','good');render()};
 $('choices').appendChild(b)});
@@ -479,9 +618,14 @@ if(!$('startOverlay').classList.contains('hidden')||!$('endOverlay').classList.c
 let vx=joy.x,vy=joy.y;
 if(keys.size){vx=(keys.has('right')?1:0)-(keys.has('left')?1:0);vy=(keys.has('down')?1:0)-(keys.has('up')?1:0);
 const l=Math.hypot(vx,vy);if(l){vx/=l;vy/=l}}
-const mag=Math.hypot(vx,vy);if(mag<.05)return;
+const mag=Math.hypot(vx,vy);
+if(mag<.05&&performance.now()>=dashUntil)return;
 moving=true;walkPhase+=dt*11*Math.min(1,mag);facing=Math.atan2(vy,vx);
-const speed=2.7*Math.min(1,mag),nx=playerPos.x+vx*speed*dt,ny=playerPos.y+vy*speed*dt;
+const dashing=performance.now()<dashUntil;
+const speed=(dashing?9.5:2.7*p.speedMul)*Math.min(1,mag);
+const mvx=dashing?dashDir.x:vx,mvy=dashing?dashDir.y:vy;
+const nx=playerPos.x+mvx*speed*dt,ny=playerPos.y+mvy*speed*dt;
+if(dashing)particles.push({x:playerPos.x,y:playerPos.y,vx:0,vy:0,grav:0,t0:performance.now(),life:260,color:'#72e7ef',size:5});
 if(canStand(nx,playerPos.y))playerPos.x=nx;
 if(canStand(playerPos.x,ny))playerPos.y=ny;
 lastTile=Math.floor(playerPos.x)+','+Math.floor(playerPos.y)}
@@ -491,7 +635,7 @@ if(camSnap){cam.x=tx;cam.y=ty;camSnap=false;return}
 const k=Math.min(1,dt*6);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
 function loop(ts){const dt=Math.min(.05,(ts-lastFrame)/1000);lastFrame=ts;
 const active=p&&p.hp>0&&!awaitingSkill&&$('startOverlay').classList.contains('hidden')&&$('endOverlay').classList.contains('hidden');
-if(active){stepMovement(dt);updateEnemies(dt);if(attacking)playerAttack()}
+if(active){stepMovement(dt);updateEnemies(dt);updateSystems(dt);if(attacking)playerAttack()}
 if(p){updateCamera(dt);renderHud()}
 draw();requestAnimationFrame(loop)}
 const joyEl=$('joystick'),joyKnob=$('joyKnob');let joyPointer=null;
@@ -511,7 +655,7 @@ if(el&&typeof el.requestFullscreen==='function'){const r=el.requestFullscreen();
 if(typeof screen!=='undefined'&&screen.orientation&&typeof screen.orientation.lock==='function'){
 const r=screen.orientation.lock('landscape');if(r&&r.catch)r.catch(()=>{})}}
 }catch(_){}}
-$('startBtn').onclick=()=>{tryLandscape();start()};
+$('startBtn').onclick=()=>{initAudio();tryLandscape();start()};
 $('againBtn').onclick=start;
 $('exploreBtn').onclick=()=>spawnEnemy(true);
 $('restBtn').onclick=rest;
@@ -520,10 +664,13 @@ atkBtn.addEventListener('pointerdown',e=>{e.preventDefault();attacking=true;play
 for(const t of['pointerup','pointerleave','pointercancel'])atkBtn.addEventListener(t,()=>attacking=false);
 atkBtn.addEventListener('contextmenu',e=>e.preventDefault());
 $('rotateOk').onclick=()=>document.body.classList.add('portrait-ok');
+$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();tryDash()});
+$('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'音 OFF':'音 ON';if(!muted)initAudio()};
 const keyDirs={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
 addEventListener('keydown',e=>{if(!$('skillOverlay').classList.contains('hidden'))return;
 const k=keyDirs[e.key.toLowerCase()];if(k){e.preventDefault();keys.add(k)}
-if(e.key===' '){e.preventDefault();if(!e.repeat){attacking=true;playerAttack()}}});
+if(e.key===' '){e.preventDefault();if(!e.repeat){attacking=true;playerAttack()}}
+if(e.key==='Shift'&&!e.repeat)tryDash()});
 addEventListener('keyup',e=>{const k=keyDirs[e.key.toLowerCase()];if(k)keys.delete(k);
 if(e.key===' ')attacking=false});
 addEventListener('blur',()=>{keys.clear();resetJoy();attacking=false});
