@@ -732,35 +732,100 @@ for(const c of roster){c.built=buildPlayer(c.palette);c.built.group.visible=fals
 let players=chars.map(c=>c.built);
 let player=players[0];player.group.visible=true;
 let fate=8,pity=0,oculi=0,staminaMax=100,shield=0;
+const SAVE_KEY='undercore-account',SAVE_VERSION=1;
+let saveFailureNotified=false,saveWarningTimer=null,saveWriteBlocked=false;
+function showSaveWarning(message){
+ const el=$('toast');if(!el)return;
+ el.textContent=message;el.classList.add('show');
+ clearTimeout(saveWarningTimer);
+ saveWarningTimer=setTimeout(()=>{if(el.textContent===message)el.classList.remove('show')},6000);
+}
+function saveNumber(value,fallback,min=0,max=Number.MAX_SAFE_INTEGER){
+ return Number.isFinite(value)?clamp(value,min,max):fallback;
+}
+function saveInteger(value,fallback,min=0,max=Number.MAX_SAFE_INTEGER){
+ return Math.floor(saveNumber(value,fallback,min,max));
+}
+function saveIdList(value,maxId){
+ if(!Array.isArray(value))return [];
+ return [...new Set(value.filter(id=>Number.isInteger(id)&&id>=0&&id<=maxId))];
+}
+function sanitizeQuest(value){
+ if(!value||typeof value!=='object')return null;
+ if(!['kill','chest','gather','fish'].includes(value.type))return null;
+ const target=saveInteger(value.target,0,1,100000);
+ if(!target)return null;
+ return {type:value.type,target,count:saveInteger(value.count,0,0,target),reward:saveInteger(value.reward,0,0,1000000)};
+}
+function backupUnreadableSave(raw){
+ try{
+  if(!raw)return;
+  const existing=localStorage.getItem(SAVE_KEY+'-backup');
+  if(existing===raw)return;
+  const key=existing?SAVE_KEY+'-backup-'+Date.now():SAVE_KEY+'-backup';
+  localStorage.setItem(key,raw);
+ }catch(_){}
+}
 try{
- const save=JSON.parse(localStorage.getItem('undercore-account')||'null');
- if(save){
-  fate=save.fate??8;pity=save.pity||0;oculi=save.oculi||0;savedMora=save.mora||0;
-  adventureRank=save.adventureRank||1;adventureXp=save.adventureXp||0;adventureXpNeed=save.adventureXpNeed||100;
-  savedHerbs=save.herbs||0;savedFish=save.fish||0;savedQuest=save.quest||null;savedQuestSerial=save.questSerial||0;savedKills=save.kills||0;savedHpBonus=save.hpBonus||0;
+ const rawSave=localStorage.getItem(SAVE_KEY);
+ const save=rawSave?JSON.parse(rawSave):null;
+ if(save&&typeof save==='object'&&!Array.isArray(save)){
+  if(Number.isFinite(save.version)&&save.version>SAVE_VERSION){
+   saveWriteBlocked=true;
+   backupUnreadableSave(rawSave);
+   showSaveWarning('新しい形式のセーブデータです。上書きを防ぐため、今回の保存を停止します。');
+  }
+  fate=saveInteger(save.fate,8);pity=saveInteger(save.pity,0,0,100000);oculi=saveInteger(save.oculi,0,0,12);
+  savedMora=saveInteger(save.mora,0);adventureRank=saveInteger(save.adventureRank,1,1,10000);
+  adventureXp=saveInteger(save.adventureXp,0);adventureXpNeed=saveInteger(save.adventureXpNeed,100,1);
+  savedHerbs=saveInteger(save.herbs,0);savedFish=saveInteger(save.fish,0);
+  savedQuest=sanitizeQuest(save.quest);savedQuestSerial=saveInteger(save.questSerial,0);
+  savedKills=saveInteger(save.kills,0);savedHpBonus=saveInteger(save.hpBonus,0,0,100000);
   if(save.worldPosition&&Number.isFinite(save.worldPosition.x)&&Number.isFinite(save.worldPosition.z))savedWorldPosition={x:clamp(save.worldPosition.x,-WORLD_R+3,WORLD_R-3),z:clamp(save.worldPosition.z,-WORLD_R+3,WORLD_R-3)};
-  (save.openedChests||[]).forEach(id=>openedChestIds.add(id));
-  (save.unlockedWaypoints||[]).forEach(id=>unlockedWaypointIds.add(id));
-  if(Array.isArray(save.foundOculi))save.foundOculi.forEach(id=>foundOculiIds.add(id));
+  saveIdList(save.openedChests,7).forEach(id=>openedChestIds.add(id));
+  saveIdList(save.unlockedWaypoints,2).forEach(id=>unlockedWaypointIds.add(id));
+  if(Array.isArray(save.foundOculi))saveIdList(save.foundOculi,11).forEach(id=>foundOculiIds.add(id));
   else for(let i=0;i<Math.min(oculi,12);i++)foundOculiIds.add(i);
   oculi=foundOculiIds.size;
   staminaMax=100+Math.floor(oculi/3)*10;
-  for(const c of roster){const data=save.roster&&save.roster[c.id];if(data){c.owned=!!data.owned;c.lv=data.lv||1;c.constellation=data.constellation||0}}
-  if(Array.isArray(save.partyIds)&&save.partyIds.length)partyIds=save.partyIds.filter(id=>{const c=roster.find(r=>r.id===id);return c&&c.owned}).slice(0,4);
+  for(const c of roster){
+   const data=save.roster&&typeof save.roster==='object'?save.roster[c.id]:null;
+   if(data&&typeof data==='object'){
+    c.owned=!!data.owned;c.lv=saveInteger(data.lv,1,1,90);c.constellation=saveInteger(data.constellation,0,0,99);
+   }
+  }
+  if(Array.isArray(save.partyIds)&&save.partyIds.length){
+   partyIds=[...new Set(save.partyIds)].filter(id=>{const c=roster.find(r=>r.id===id);return c&&c.owned}).slice(0,4);
+  }
   if(!partyIds.length)partyIds=['akane'];
   chars=partyIds.map(id=>roster.find(c=>c.id===id));players=chars.map(c=>c.built);
   roster.forEach(c=>c.built.group.visible=false);player=players[0];player.group.visible=true;
+ }else if(rawSave){
+  backupUnreadableSave(rawSave);
+  showSaveWarning('セーブデータを読み取れませんでした。元のデータをバックアップして開始します。');
  }
-}catch(_){}
+}catch(_){
+ try{backupUnreadableSave(localStorage.getItem(SAVE_KEY))}catch(__){}
+ showSaveWarning('セーブデータを読み取れませんでした。元のデータをバックアップして開始します。');
+}
 function saveAccount(){
+ if(saveWriteBlocked)return false;
  try{
-  localStorage.setItem('undercore-account',JSON.stringify({
+  localStorage.setItem(SAVE_KEY,JSON.stringify({
+   version:SAVE_VERSION,
    fate,pity,oculi,partyIds,mora:p?p.shards:savedMora,adventureRank,adventureXp,adventureXpNeed,
    herbs,fish,quest,questSerial,kills:p?p.kills:savedKills,hpBonus:savedHpBonus,worldPosition:{x:playerPos.x,z:playerPos.z},
    openedChests:[...openedChestIds],unlockedWaypoints:[...unlockedWaypointIds],foundOculi:[...foundOculiIds],
    roster:Object.fromEntries(roster.map(c=>[c.id,{owned:c.owned,lv:c.lv,constellation:c.constellation}]))
   }));
- }catch(_){}
+  lastSaveAt=performance.now();saveFailureNotified=false;return true;
+ }catch(_){
+  if(!saveFailureNotified){
+   saveFailureNotified=true;
+   showSaveWarning('セーブに失敗しました。ブラウザの空き容量やプライベートモードを確認してください。');
+  }
+  return false;
+ }
 }
 function curChar(){return chars[activeChar]}
 let stamina=100,stamRegenAt=0,burstEnergy=0,skillReadyAt=0,timeScale=1,slowUntil=0;
@@ -1655,14 +1720,23 @@ body.appendChild(row)}
 }
 }
 function rebuildParty(){
+if(p&&chars[activeChar])chars[activeChar].hp=clamp(p.hp,0,p.maxHp);
 const curId=chars[activeChar]?chars[activeChar].id:null;
 chars=partyIds.map(id=>roster.find(c=>c.id===id));
 players=chars.map(c=>c.built);
-activeChar=Math.max(0,partyIds.indexOf(curId));
+activeChar=partyIds.indexOf(curId);
+if(activeChar<0||chars[activeChar].hp<=0){
+ const alive=chars.findIndex(c=>c.hp>0);
+ activeChar=alive>=0?alive:0;
+}
 roster.forEach(c=>c.built.group.visible=false);
 player=players[activeChar];player.group.visible=true;
 player.group.position.set(playerPos.x,groundH(playerPos.x,playerPos.z)+playerY,playerPos.z);
-if(p)p.hp=Math.max(1,chars[activeChar].hp);
+player.group.rotation.y=facing;
+if(p){
+ if(chars[activeChar].hp>0)p.hp=chars[activeChar].hp;
+ else respawnAtStatue();
+}
 const box=$('party');box.innerHTML='';box.dataset.party='';
 }
 function doWish(n){
@@ -2225,6 +2299,13 @@ player.group.position.set(playerPos.x,groundH(playerPos.x,playerPos.z),playerPos
 player.group.rotation.y=facing;
 renderHud();
 let lastT=performance.now();
+function saveBeforeLeaving(){
+ if(p&&!$('startOverlay').classList.contains('hidden'))saveAccount();
+}
+addEventListener('pagehide',saveBeforeLeaving);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden')saveBeforeLeaving();
+});
 function loop(now){
 requestAnimationFrame(loop);
 let dt=Math.min(.05,(now-lastT)/1000);lastT=now;
